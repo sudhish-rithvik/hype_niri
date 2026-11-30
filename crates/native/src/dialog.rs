@@ -15,48 +15,71 @@ thread_local! {
 
 const STYLE: &str = r#"
     #hype-native-dialog {
-        background: rgba(20, 20, 20, 0.87);
-        color: #d4d4d4;
-        border: 2px solid #fff;
-        border-radius: 4px;
-        font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
-        font-size: 11pt;
-        box-shadow: none;
+        background: @md_surface_glass;
+        color: @md_on_surface;
+        border: 1px solid @md_outline_variant;
+        border-radius: 24px;
+        font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", sans-serif;
+        font-size: 10.5pt;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
     }
     #hype-native-dialog entry {
         margin: 8px;
-        padding: 4px 6px;
-        border-radius: 4px;
+        padding: 6px 14px;
+        border-radius: 999px;
     }
     #hype-native-dialog .picker-search-row {
-        margin: 15px 20px 8px;
-        padding: 0 6px;
+        margin: 14px 16px 8px;
+        padding: 4px 14px;
+        background-color: @md_surface_container_high;
+        border-radius: 999px;
+        border: 1px solid @md_outline_variant;
     }
     #hype-native-dialog .picker-search {
         margin: 0;
-        min-height: 22px;
+        min-height: 30px;
         padding: 0;
         background: transparent;
-        color: #d4d4d4;
+        color: @md_on_surface;
         border: none;
         box-shadow: none;
         outline: none;
     }
-    #hype-native-dialog .picker-search placeholder { color: #aaa; opacity: 1; }
-    #hype-native-dialog scrolledwindow { margin: 0 20px 19px; }
-    #hype-native-dialog listview { background: transparent; color: #d4d4d4; }
+    #hype-native-dialog .picker-search placeholder { color: @md_on_surface_variant; opacity: 1; }
+    #hype-native-dialog scrolledwindow { margin: 0 14px 14px; }
+    #hype-native-dialog listview { background: transparent; color: @md_on_surface; }
     #hype-native-dialog row {
-        min-height: 22px;
-        padding: 0 6px;
-        border-radius: 4px;
-        transition: background-color 180ms ease-out, color 180ms ease-out;
+        min-height: 36px;
+        padding: 4px 12px;
+        border-radius: 16px;
+        transition: background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0), color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
     }
-    #hype-native-dialog row:hover { background: #303030; color: #fff; }
-    #hype-native-dialog row:selected { background: #404040; color: #fff; }
-    #hype-native-dialog button { margin: 8px; }
+    #hype-native-dialog row:hover { background: @md_hover_tint; color: @md_on_surface; }
+    #hype-native-dialog row:selected { background: @md_primary_container; color: @md_on_primary_container; }
+    #hype-native-dialog button { margin: 6px; border-radius: 999px; }
+    #hype-native-dialog .launcher-chip {
+        background-image: none;
+        background-color: @md_surface_container_high;
+        color: @md_on_surface_variant;
+        border: none;
+        border-radius: 999px;
+        padding: 4px 12px;
+        margin: 2px;
+        font-size: 9pt;
+        font-weight: 600;
+    }
+    #hype-native-dialog .launcher-chip.active {
+        background-color: @md_primary;
+        color: @md_on_primary;
+    }
+    #hype-native-dialog .launcher-empty {
+        color: @md_on_surface_variant;
+        padding: 28px;
+        font-size: 10.5pt;
+    }
 "#;
 
-fn window(title: &str, width: i32, height: i32) -> Result<Option<gtk::ApplicationWindow>> {
+pub(crate) fn window(title: &str, width: i32, height: i32) -> Result<Option<gtk::ApplicationWindow>> {
     gtk::init().map_err(|e| err(format!("Cannot open desktop dialog: {e}")))?;
     let application = APPLICATION.with(|slot| -> Result<gtk::Application> {
         if let Some(application) = slot.borrow().as_ref() {
@@ -90,12 +113,29 @@ fn window(title: &str, width: i32, height: i32) -> Result<Option<gtk::Applicatio
         .resizable(false)
         .build();
     window.set_widget_name("hype-native-dialog");
+    let defaults = gtk::CssProvider::new();
+    defaults.load_from_string(include_str!("../../../config/gtk/tokens.css"));
+    gtk::style_context_add_provider_for_display(
+        &gtk::prelude::WidgetExt::display(&window),
+        &defaults,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+    let runtime_tokens = crate::runtime::config_dir().join("pixel-niri/tokens.css");
+    if let Ok(custom) = std::fs::read_to_string(runtime_tokens) {
+        let rt = gtk::CssProvider::new();
+        rt.load_from_string(&custom);
+        gtk::style_context_add_provider_for_display(
+            &gtk::prelude::WidgetExt::display(&window),
+            &rt,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
+        );
+    }
     let style = gtk::CssProvider::new();
     style.load_from_string(STYLE);
     gtk::style_context_add_provider_for_display(
         &gtk::prelude::WidgetExt::display(&window),
         &style,
-        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 2,
     );
     let key = gtk::EventControllerKey::new();
     let weak = window.downgrade();
@@ -113,7 +153,7 @@ fn window(title: &str, width: i32, height: i32) -> Result<Option<gtk::Applicatio
     Ok(Some(window))
 }
 
-async fn show(window: &gtk::ApplicationWindow, focus: &impl IsA<gtk::Widget>) {
+pub(crate) async fn show(window: &gtk::ApplicationWindow, focus: &impl IsA<gtk::Widget>) {
     let (sender, closed) = oneshot::channel();
     let sender = RefCell::new(Some(sender));
     window.connect_close_request(move |_| {

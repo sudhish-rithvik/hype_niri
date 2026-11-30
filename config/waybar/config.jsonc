@@ -1,143 +1,88 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 44,
-  "margin-top": 2,
-  "margin-left": 2,
-  "margin-right": 2,
-  "spacing": 0,
+  "height": 42,
+  "margin-top": 6,
+  "margin-left": 10,
+  "margin-right": 10,
+  "spacing": 6,
   "reload_style_on_change": true,
 
   "modules-left": [
     "custom/launcher",
-    "group/cpu-group",
-    "group/mem-group",
-    "group/temp-group",
-    "custom/caffeine",
-    "custom/power-profile"
+    "niri/workspaces"
   ],
-  "modules-center": ["niri/workspaces"],
+  "modules-center": [
+    "clock"
+  ],
   "modules-right": [
-    "clock",
-    "pulseaudio#microphone",
-    "pulseaudio",
-    "battery",
-    "group/connectivity",
+    "tray",
+    "custom/notifications",
+    "group/status-pill",
+    "custom/quick-settings",
     "custom/power"
   ],
 
   "custom/launcher": {
-    "format": "󰣇",
-    "tooltip": false,
+    "format": "󰀻",
+    "tooltip": true,
+    "tooltip-format": "Pixel Launcher (Super+A)",
     "on-click": "~/.config/scripts/hype-control app-launcher"
   },
 
   "niri/workspaces": {
-    "format": "{index}"
-  },
-
-  "custom/caffeine": {
-    "exec": "~/.config/scripts/hype-control caffeine",
-    "return-type": "json",
-    "interval": "once",
-    "format": "{}",
-    "on-click": "~/.config/scripts/hype-control caffeine toggle",
-    "signal": 15
-  },
-  "custom/power-profile": {
-    "exec": "~/.config/scripts/hype-control power-profile",
-    "return-type": "json",
-    "interval": "once",
-    "format": "{icon}",
-    "format-icons": ["󰾆", "󰾅", "󰓅"],
-    "on-click": "~/.config/scripts/hype-control power-profile menu",
-    "signal": 16
+    "format": "{index}",
+    "on-click": "activate"
   },
 
   "clock": {
-    "interval": 30,
-    "format": "<span line_height='0.8'>{:%H:%M<span size='1pt'>\n</span><span size='8.4pt' color='#aaaaaa'>%A, %d/%m</span>}</span>",
-    "tooltip-format": "<big>{:%A, %B %d}</big>\n<tt><small>{calendar}</small></tt>"
-  },
-
-  "group/cpu-group": {
-    "orientation": "inherit",
-    "modules": ["cpu", "custom/cpu-label"]
-  },
-  "custom/cpu-label": {
-    "format": "cpu"
-  },
-  "cpu": {
-    "interval": 3,
-    "states": { "single-digit": 0, "multi-digit": 10 },
-    "format": "{usage}%",
-    "tooltip-format": "CPU load: {usage}%",
-    "align": 0.5
-  },
-
-  "group/mem-group": {
-    "orientation": "inherit",
-    "modules": ["memory", "custom/mem-label"]
-  },
-  "custom/mem-label": {
-    "format": "ram"
-  },
-  "memory": {
-    "interval": 5,
-    "format": "{used:0.0f}G",
-    "tooltip-format": "{used:0.1f}GB / {total:0.1f}GB used ({percentage}%)",
-    "align": 0.5
-  },
-  "group/temp-group": {
-    "orientation": "inherit",
-    "modules": ["custom/temperature", "custom/temp-label"]
-  },
-  "custom/temp-label": {
-    "format": "temp"
-  },
-  "custom/temperature": {
-    "exec": "~/.config/scripts/hype-status temperature",
-    "return-type": "json",
-    "restart-interval": 5,
-    "format": "{text}",
-    "align": 0.5
+    "interval": 15,
+    "format": "{:%H:%M  ·  %a, %b %d}",
+    "tooltip-format": "<big>{:%A, %B %d, %Y}</big>\n<tt><small>{calendar}</small></tt>"
   },
 
   "tray": {
-    "icon-size": 15,
-    "spacing": 5,
-    "orders": { "nm-applet": -1 }
+    "icon-size": 16,
+    "spacing": 8
+  },
+
+  "custom/notifications": {
+    "format": "󰂚",
+    "tooltip": true,
+    "tooltip-format": "Notification Centre (Super+Shift+N)",
+    "on-click": "~/.config/scripts/pixel-notifications --toggle",
+    "on-click-right": "makoctl dismiss -a"
+  },
+
+  "group/status-pill": {
+    "orientation": "horizontal",
+    "modules": ["network", "bluetooth", "pulseaudio", "battery"]
+  },
+
+  "network": {
+    "interval": 5,
+    "format-wifi": "󰤨",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤭",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
+    "tooltip-format-ethernet": "{ifname}: {ipaddr}",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click": "~/.config/scripts/hype-control hotspot menu"
   },
 
   "bluetooth": {
-    "format": " ",
+    "format": "󰂯",
+    "format-connected": "󰂱",
+    "format-disabled": "󰂲",
+    "format-off": "󰂲",
     "format-no-controller": "",
     "tooltip-format": "Bluetooth on",
     "tooltip-format-off": "Bluetooth off",
-    "tooltip-format-disabled": "Bluetooth blocked",
+    "tooltip-format-disabled": "Bluetooth disabled",
     "tooltip-format-connected": "{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}",
-    "tooltip-format-enumerate-connected-battery": "{device_alias} {device_battery_percentage}%",
+    "tooltip-format-enumerate-connected-battery": "{device_alias} ({device_battery_percentage}%)",
     "on-click": "~/.config/scripts/hype-control blueman-manager"
-  },
-
-  "group/connectivity": {
-    "orientation": "horizontal",
-    "modules": ["custom/hotspot", "tray"]
-  },
-  "custom/hotspot": {
-    "exec": "~/.config/scripts/hype-status hotspot",
-    "return-type": "json",
-    "restart-interval": 5,
-    "format": "{}",
-    "on-click": "~/.config/scripts/hype-control hotspot toggle",
-    "on-click-right": "~/.config/scripts/hype-control hotspot menu"
-  },
-  "image#stealth": {
-    "exec": "~/.config/scripts/hype-control stealth-indicator",
-    "interval": 30,
-    "signal": 18,
-    "size": 15
   },
 
   "pulseaudio": {
@@ -148,9 +93,6 @@
       "headphone": "󰋋",
       "hands-free": "󰋎",
       "headset": "󰋎",
-      "phone": "",
-      "portable": "",
-      "car": "",
       "default": ["󰕿", "󰖀", "󰕾"]
     },
     "tooltip": true,
@@ -159,14 +101,6 @@
     "on-click-right": "~/.config/scripts/hype-control launch-default audio",
     "on-scroll-up": "~/.config/scripts/hype-control volume up",
     "on-scroll-down": "~/.config/scripts/hype-control volume down"
-  },
-  "pulseaudio#microphone": {
-    "format": "{format_source}",
-    "format-source": "󰍬",
-    "format-source-muted": "󰍭",
-    "on-click": "~/.config/scripts/hype-control mic mute",
-    "tooltip": true,
-    "tooltip-format": "{source_desc} | Volume: {source_volume}%"
   },
 
   "battery": {
@@ -183,11 +117,17 @@
     "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
   },
 
-  "custom/power": {
-    "format": "",
+  "custom/quick-settings": {
+    "format": "󰒓",
     "tooltip": true,
-    "tooltip-format": "Power Menu",
-    "on-click": "~/.config/scripts/hype-control power-menu",
-    "on-click-right": "~/.config/scripts/hype-control power-menu"
+    "tooltip-format": "Quick Settings (Super+Shift+Q)",
+    "on-click": "~/.config/scripts/pixel-quick-settings --toggle"
+  },
+
+  "custom/power": {
+    "format": "⏻",
+    "tooltip": true,
+    "tooltip-format": "Power & Session",
+    "on-click": "~/.config/scripts/hype-control power-menu"
   }
 }

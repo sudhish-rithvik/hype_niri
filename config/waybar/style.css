@@ -1,355 +1,152 @@
+@import "../gtk/tokens.css";
+@import "../pixel-niri/tokens.css";
+
 * {
   border: none;
   border-radius: 0;
-  font-family: "Roboto", "Material Design Icons", sans-serif;
-  font-size: 12.6px;
+  font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", "Material Design Icons", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
   min-height: 0;
-  color: #ffffff;
+  color: @md_on_surface;
 }
 
 window#waybar {
-  background-color: rgba(0, 0, 0, 0.55);
-  border: 2px solid rgba(200, 200, 200, 0.45);
-  border-radius: 5px;
+  background-color: @md_surface_glass;
+  border: 1px solid @md_outline_variant;
+  border-radius: 22px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
 }
 
 window#waybar.hidden {
   opacity: 0;
-  margin-top: -46px;
+  margin-top: -50px;
 }
 
 .modules-left {
-  padding-left: 6px;
+  padding-left: 8px;
 }
+
 .modules-right {
-  padding-right: 6px;
-}
-.modules-center {
-  padding: 0;
+  padding-right: 8px;
 }
 
 #custom-launcher,
-#cpu-group,
-#mem-group,
-#temp-group,
-#custom-caffeine,
-#custom-power-profile,
 #clock,
-#pulseaudio,
-#battery,
-#connectivity,
+#tray,
+#custom-notifications,
+#status-pill,
+#custom-quick-settings,
 #custom-power {
-  background-color: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  border-radius: 8px;
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  padding: 0 10px;
-  margin-top: 4px;
-  margin-bottom: 4px;
-  margin-left: 2px;
-  margin-right: 2px;
-  font-weight: 500;
-  transition: all 0.18s cubic-bezier(0.333333, 0.666667, 0.666667, 1);
-}
-
-#connectivity #tray {
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 0;
-  margin: 0;
-}
-
-/* NetworkManager sorts first in the tray. */
-#connectivity #tray > widget:first-child image {
-  -gtk-icon-transform: none;
-  padding: 2px 2px 0 2px;
-}
-
-#connectivity #bluetooth {
-  min-width: 15px;
-  margin-left: 5px;
-  color: transparent;
-  background-image: -gtk-icontheme("blueman-tray");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 15px 15px;
-}
-
-#connectivity #bluetooth.connected {
-  background-image: -gtk-icontheme("blueman-active");
-}
-
-#connectivity #bluetooth.off,
-#connectivity #bluetooth.disabled {
-  background-image: -gtk-icontheme("blueman-disabled");
-}
-
-#custom-hotspot {
-  margin-right: 6px;
-  font-size: 14.7px;
-}
-
-#custom-hotspot.inactive,
-#custom-hotspot.unavailable {
-  color: #aaaaaa;
-}
-
-#custom-hotspot.active {
-  color: #98c379;
-}
-
-#connectivity #image.stealth {
-  padding: 0;
-  margin: 0 0 0 6px;
-}
-
-#connectivity #image.stealth.empty {
-  padding: 0;
-  margin: 0;
-}
-
-#cpu-group,
-#mem-group,
-#temp-group {
-  border-top-left-radius: 26px;
-  border-bottom-left-radius: 26px;
-  border-top-right-radius: 12px;
-  border-bottom-right-radius: 12px;
-  padding: 0 10px 0 0;
+  background-color: @md_surface_container_high;
+  color: @md_on_surface;
+  border-radius: 999px;
+  padding: 0 12px;
+  margin: 5px 2px;
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 #custom-launcher,
-#custom-caffeine,
-#custom-power-profile,
-#pulseaudio,
+#custom-notifications,
+#custom-quick-settings,
 #custom-power {
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0;
+  min-width: 32px;
+  padding: 0 8px;
+  font-size: 15px;
 }
 
-#pulseaudio {
-  font-size: 15.75px;
-}
-
-#custom-launcher,
-#custom-caffeine,
-#custom-power-profile {
-  font-size: 13.65px;
-}
-
-#custom-power {
-  /* The power glyph extends beyond its font's advance width. */
-  min-width: 33px;
-  padding-left: 2px;
-  padding-right: 1px;
-  font-family: "Symbols Nerd Font", "Material Design Icons", sans-serif;
-  font-size: 14.7px;
+#custom-launcher {
+  background-color: @md_primary_container;
+  color: @md_on_primary_container;
 }
 
 #clock {
-  font-weight: 700;
-  padding: 4px 10px 0;
-}
-
-#custom-launcher:hover,
-#cpu-group:hover,
-#mem-group:hover,
-#temp-group:hover,
-#custom-caffeine:hover,
-#custom-power-profile:hover,
-#clock:hover,
-#pulseaudio:hover,
-#battery:hover,
-#connectivity:hover,
-#custom-power:hover {
-  background-color: rgba(255, 255, 255, 0.24);
-}
-
-#custom-power-profile.performance {
-  color: #e06c75;
-}
-
-#custom-power-profile.balanced {
-  color: #e0e0e0;
-}
-
-#custom-power-profile.power-saver {
-  color: #98c379;
-}
-
-#custom-power-profile.missing {
-  color: #666666;
+  font-weight: 600;
+  padding: 0 16px;
 }
 
 #workspaces {
-  background-color: rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  margin-top: 4px;
-  margin-bottom: 4px;
-  margin-left: 2px;
-  margin-right: 2px;
-  padding: 0 3px;
+  background-color: @md_surface_container_high;
+  border-radius: 999px;
+  margin: 5px 2px;
+  padding: 2px 4px;
 }
 
 #workspaces button {
-  transition: background-color 0.18s
-    cubic-bezier(0.333333, 0.666667, 0.666667, 1);
   background: transparent;
-  border-radius: 50%;
-  min-width: 0;
-  min-height: 30px;
-  margin: 3px 2px;
-  padding: 0;
+  border-radius: 999px;
+  min-width: 26px;
+  min-height: 26px;
+  margin: 0 2px;
+  padding: 0 6px;
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    min-width 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 #workspaces button label {
-  min-width: 29px;
-  padding: 3px 0 0 1px;
-  color: #ffffff;
-  font-size: 12.6px;
+  color: @md_on_surface_variant;
+  font-size: 12px;
   font-weight: 600;
 }
 
 #workspaces button.active {
-  background: #e0e0e0;
+  background-color: @md_primary;
+  min-width: 38px;
 }
 
 #workspaces button.active label {
-  color: #121212;
-  font-size: 10.5px;
+  color: @md_on_primary;
   font-weight: 700;
-  padding-top: 1px;
 }
 
 #workspaces button:hover {
-  background: rgba(255, 255, 255, 0.24);
-  box-shadow: none;
-  text-shadow: none;
+  background-color: @md_hover_tint;
 }
 
-#workspaces button:hover label {
-  color: #ffffff;
+#status-pill {
+  padding: 0 12px;
 }
 
-#custom-caffeine.activated,
-#pulseaudio.microphone.source-muted,
-#pulseaudio.muted:not(.microphone) {
-  background: #e0e0e0;
-  color: #121212;
+#network,
+#bluetooth,
+#pulseaudio,
+#battery {
+  padding: 0 6px;
+  color: @md_on_surface;
 }
 
-#custom-caffeine.activated:hover,
-#pulseaudio.microphone.source-muted:hover,
-#pulseaudio.muted:not(.microphone):hover {
-  background: #ffffff;
-  color: #121212;
+#network.disconnected,
+#bluetooth.off,
+#bluetooth.disabled,
+#pulseaudio.muted {
+  color: @md_on_surface_variant;
 }
 
-#battery.charging {
-  color: #ffffff;
+#battery.charging,
+#battery.plugged {
+  color: @md_primary;
 }
+
 #battery.warning:not(.charging) {
-  color: #e5c07b;
+  color: @md_tertiary;
 }
+
 #battery.critical:not(.charging) {
-  background-color: #e06c75;
-  color: #ffffff;
+  color: @md_error;
 }
 
-#custom-temperature.warning {
-  color: #e5c07b;
-  border-color: #e5c07b;
+#tray {
+  padding: 0 10px;
 }
 
-#custom-temperature.critical {
-  color: #e06c75;
-  border-color: #e06c75;
-}
-
-#custom-temperature.missing {
-  color: #666666;
-  border-color: #666666;
-}
-
-#cpu,
-#memory,
-#custom-temperature {
-  background-color: transparent;
-  color: #b0b0b0;
-  border: 2px solid #b0b0b0;
-  border-radius: 50%;
-  min-width: 32px;
-  min-height: 32px;
-  margin: 0 6px 0 0;
-  padding: 0;
-  font-size: 11px;
-  font-feature-settings: "tnum";
-  font-weight: 700;
-}
-
-#cpu.single-digit {
-  min-width: 30px;
-  padding-left: 2px;
-}
-
-#memory {
-  min-width: 31px;
-  padding-right: 1px;
-}
-
-#custom-temperature {
-  /* Balance the lighter degree sign while keeping the ring 36px wide. */
-  min-width: 30px;
-  min-height: 31px;
-  padding: 1px 0 0 2px;
-}
-
-#custom-cpu-label,
-#custom-mem-label,
-#custom-temp-label {
-  background-color: transparent;
-  color: #e0e0e0;
-  margin: 0;
-  padding: 0;
-  font-weight: 600;
-}
-
-menu {
-  border-radius: 12px;
-  background-color: #222222;
-  border: 1px solid #404040;
-  padding: 6px;
-}
-
-menu menuitem {
-  border-radius: 4px;
-  padding: 4px 8px;
-  transition: all 0.18s cubic-bezier(0.333333, 0.666667, 0.666667, 1);
-}
-
-menu menuitem:hover {
-  background: #404040;
-}
-
-window.popup {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 0;
-  margin: 0;
-  margin-top: 30px;
-}
-
-window.popup decoration {
-  box-shadow: none;
+#custom-launcher:hover,
+#clock:hover,
+#custom-notifications:hover,
+#status-pill:hover,
+#custom-quick-settings:hover,
+#custom-power:hover {
+  background-color: @md_surface_container_highest;
 }

@@ -1,0 +1,82 @@
+window#pixel-dock-window {
+  background: transparent;
+}
+
+#pixel-dock {
+  background-color: @md_surface_glass;
+  border: 1px solid @md_outline_variant;
+  border-radius: 26px;
+  padding: 6px 12px;
+  margin: 4px 10px 8px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+}
+
+.dock-launcher {
+  background-image: none;
+  background-color: @md_primary_container;
+  color: @md_on_primary_container;
+  border: none;
+  border-radius: 16px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  transition:
+    background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    border-radius 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+}
+
+.dock-launcher:hover {
+  background-color: @md_primary;
+  color: @md_on_primary;
+  border-radius: 14px;
+}
+
+.dock-divider {
+  background-color: @md_outline_variant;
+  min-width: 1px;
+  margin: 8px 4px;
+}
+
+.dock-item-box {
+  padding: 0 2px;
+}
+
+button.dock-item {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  border-radius: 16px;
+  min-width: 46px;
+  min-height: 44px;
+  padding: 4px;
+  transition: background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+}
+
+button.dock-item:hover {
+  background-color: @md_hover_tint;
+}
+
+button.dock-item.focused {
+  background-color: @md_secondary_container;
+}
+
+.dock-indicator {
+  background-color: transparent;
+  border-radius: 999px;
+  min-width: 6px;
+  min-height: 4px;
+  margin-top: 2px;
+  transition:
+    min-width 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+}
+
+.dock-indicator.running {
+  background-color: @md_on_surface_variant;
+  min-width: 8px;
+}
+
+.dock-indicator.focused {
+  background-color: @md_primary;
+  min-width: 18px;
+}

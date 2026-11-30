@@ -27,13 +27,13 @@ input {
 }
 
 layout {
-    gaps 4
+    gaps 8
 
     struts {
-        left -2
-        right -2
-        top -2
-        bottom -2
+        left 0
+        right 0
+        top 0
+        bottom 0
     }
 
     preset-column-widths {
@@ -172,7 +172,7 @@ hotkey-overlay {
 }
 
 window-rule {
-    geometry-corner-radius 4
+    geometry-corner-radius 12
     clip-to-geometry true
 }
 
@@ -180,8 +180,32 @@ include "opacity.kdl"
 
 layer-rule {
     match namespace="^waybar$"
-    geometry-corner-radius 6
-    background-effect { blur true; }
+    geometry-corner-radius 22
+}
+
+layer-rule {
+    match namespace="^pixel-dock$"
+    geometry-corner-radius 26
+}
+
+layer-rule {
+    match namespace="^pixel-quick-settings$"
+    geometry-corner-radius 28
+}
+
+layer-rule {
+    match namespace="^pixel-notifications$"
+    geometry-corner-radius 28
+}
+
+layer-rule {
+    match namespace="^pixel-widgets$"
+    geometry-corner-radius 26
+}
+
+window-rule {
+    match app-id="^dev[.]pixel_niri[.].*$"
+    geometry-corner-radius 20
 }
 
 window-rule {
@@ -207,6 +231,8 @@ window-rule {
 }
 
 spawn-at-startup "~/.config/scripts/hype-control" "start-waybar"
+spawn-at-startup "~/.config/scripts/pixel-dock"
+spawn-at-startup "~/.config/scripts/pixel-widgets"
 spawn-at-startup "~/.config/scripts/hype-notch"
 
 spawn-at-startup "~/.config/scripts/hype-control" "start-tray-applets"
@@ -273,6 +299,9 @@ binds {
 
     Mod+A repeat=false hotkey-overlay-title="Application Launcher" { spawn "~/.config/scripts/hype-control" "app-launcher"; }
     Mod+N repeat=false hotkey-overlay-title="Toggle Niri Notch" { spawn "~/.config/scripts/hype-notch" "--toggle"; }
+    Mod+Shift+Q repeat=false hotkey-overlay-title="Quick Settings" { spawn "~/.config/scripts/pixel-quick-settings" "--toggle"; }
+    Mod+Shift+N repeat=false hotkey-overlay-title="Notification Centre" { spawn "~/.config/scripts/pixel-notifications" "--toggle"; }
+    Mod+I repeat=false hotkey-overlay-title="Pixel Settings" { spawn "~/.config/scripts/pixel-settings"; }
     Mod+M repeat=false hotkey-overlay-title="Cycle Power Profile" { spawn "~/.config/scripts/hype-control" "power-profile" "cycle"; }
     Mod+Tab { toggle-overview; }
     Mod+Period repeat=false { spawn "~/.config/scripts/hype-control" "emoji"; }
@@ -310,7 +339,7 @@ binds {
 
     Mod+Alt+Right { spawn "~/.config/scripts/hype-control" "wallpaper" "random"; }
     Mod+Alt+Left { spawn "~/.config/scripts/hype-control" "wallpaper" "random"; }
-    Mod+Shift+W repeat=false { spawn "~/.config/scripts/hype-control" "wallpaper" "select"; }
+    Mod+Shift+W repeat=false hotkey-overlay-title="Wallpaper & style" { spawn "~/.config/scripts/pixel-style"; }
     Mod+Shift+H repeat=false hotkey-overlay-title="Hotspot controls" { spawn "~/.config/scripts/hype-control" "hotspot" "menu"; }
 
     Mod+Alt+Up { spawn "~/.config/scripts/hype-control" "start-waybar" "--restart"; }

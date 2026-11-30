@@ -1,0 +1,147 @@
+window#pixel-notif-window {
+  background: transparent;
+}
+
+#pixel-notif-shade {
+  background-color: @md_surface_glass;
+  color: @md_on_surface;
+  border: 1px solid @md_outline_variant;
+  border-radius: 28px;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", sans-serif;
+}
+
+.notif-header-title {
+  font-size: 14pt;
+  font-weight: 700;
+  color: @md_on_surface;
+}
+
+.notif-media-card {
+  background-color: @md_surface_container;
+  border: 1px solid @md_outline_variant;
+  border-radius: 22px;
+  padding: 12px 14px;
+}
+
+.notif-media-art {
+  border-radius: 14px;
+  background-color: @md_surface_container_highest;
+}
+
+.notif-media-title {
+  font-size: 11pt;
+  font-weight: 700;
+  color: @md_on_surface;
+}
+
+.notif-media-sub {
+  font-size: 9pt;
+  color: @md_on_surface_variant;
+}
+
+progressbar.notif-progress trough {
+  min-height: 5px;
+  border-radius: 999px;
+  background-color: @md_surface_container_highest;
+}
+
+progressbar.notif-progress progress {
+  min-height: 5px;
+  border-radius: 999px;
+  background-color: @md_primary;
+}
+
+.notif-group-header {
+  font-size: 9.5pt;
+  font-weight: 700;
+  color: @md_on_surface_variant;
+  padding: 4px 4px 2px;
+}
+
+.notif-count-badge {
+  background-color: @md_secondary_container;
+  color: @md_on_secondary_container;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 8.5pt;
+  font-weight: 700;
+}
+
+.notif-card {
+  background-color: @md_surface_container_high;
+  color: @md_on_surface;
+  border: 1px solid @md_outline_variant;
+  border-radius: 20px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  transition: background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+}
+
+.notif-card.critical {
+  border-color: @md_error;
+}
+
+.notif-card-title {
+  font-size: 10pt;
+  font-weight: 600;
+  color: @md_on_surface;
+}
+
+.notif-card-time {
+  font-size: 8.5pt;
+  color: @md_on_surface_variant;
+}
+
+.notif-card-body {
+  font-size: 9.5pt;
+  color: @md_on_surface_variant;
+}
+
+.notif-empty {
+  color: @md_on_surface_variant;
+  padding: 28px 12px;
+  font-size: 10pt;
+}
+
+button.notif-pill-btn {
+  background-image: none;
+  background-color: @md_surface_container_high;
+  color: @md_on_surface;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 9.5pt;
+  font-weight: 600;
+  transition: background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+}
+
+button.notif-pill-btn:hover {
+  background-color: @md_surface_container_highest;
+}
+
+button.notif-pill-btn.active {
+  background-color: @md_primary;
+  color: @md_on_primary;
+}
+
+button.notif-icon-btn {
+  background-image: none;
+  background-color: @md_surface_container_high;
+  color: @md_on_surface;
+  border: none;
+  border-radius: 999px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+
+button.notif-icon-btn:hover {
+  background-color: @md_surface_container_highest;
+}
+
+button.notif-icon-btn.primary {
+  background-color: @md_primary;
+  color: @md_on_primary;
+}

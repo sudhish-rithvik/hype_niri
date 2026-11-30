@@ -1,0 +1,6 @@
+[Unit]
+Description=Project Pixel Niri wallpaper slideshow step
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/scripts/hype-control wallpaper slideshow-next

@@ -1,0 +1,75 @@
+window#pixel-style-window {
+  background-color: @md_surface;
+  color: @md_on_surface;
+  font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", sans-serif;
+}
+
+.style-sidebar {
+  background-color: @md_surface_container_low;
+  border-right: 1px solid @md_outline_variant;
+  padding: 20px;
+}
+
+.style-preview-frame {
+  background-color: @md_surface_container;
+  border: 1px solid @md_outline_variant;
+  border-radius: 24px;
+  padding: 8px;
+}
+
+.style-swatch {
+  border-radius: 999px;
+  min-width: 34px;
+  min-height: 34px;
+  border: 1px solid @md_outline_variant;
+}
+
+.style-thumb-card {
+  background-color: @md_surface_container;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 6px;
+  transition:
+    background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    border-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+}
+
+.style-thumb-card:hover {
+  background-color: @md_surface_container_high;
+}
+
+.style-thumb-card.selected {
+  border-color: @md_primary;
+  background-color: @md_primary_container;
+}
+
+.style-active-badge {
+  background-color: @md_primary;
+  color: @md_on_primary;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.style-section-card {
+  background-color: @md_surface_container;
+  border: 1px solid @md_outline_variant;
+  border-radius: 20px;
+  padding: 14px 16px;
+}
+
+button.style-tab {
+  background-image: none;
+  background-color: @md_surface_container_high;
+  color: @md_on_surface_variant;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 600;
+}
+
+button.style-tab.active {
+  background-color: @md_primary;
+  color: @md_on_primary;
+}

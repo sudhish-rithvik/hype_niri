@@ -1,0 +1,92 @@
+window#pixel-widgets-window {
+  background: transparent;
+}
+
+#pixel-widgets-root {
+  font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", sans-serif;
+  color: @md_on_surface;
+}
+
+.widget-card {
+  background-color: @md_surface_glass;
+  color: @md_on_surface;
+  border: 1px solid @md_outline_variant;
+  border-radius: 26px;
+  padding: 18px 20px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+}
+
+.widget-compact .aag-clock { font-size: 30pt; }
+.widget-medium .aag-clock { font-size: 40pt; }
+.widget-large .aag-clock { font-size: 52pt; }
+
+.aag-clock {
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: @md_on_surface;
+}
+
+.aag-date {
+  font-size: 12pt;
+  font-weight: 600;
+  color: @md_on_surface_variant;
+}
+
+.aag-pill {
+  background-color: @md_primary_container;
+  color: @md_on_primary_container;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 9.5pt;
+  font-weight: 600;
+}
+
+.aag-pill.muted {
+  background-color: @md_surface_container_high;
+  color: @md_on_surface_variant;
+}
+
+.aag-event-row {
+  background-color: @md_surface_container;
+  border-radius: 14px;
+  padding: 6px 10px;
+  font-size: 9.5pt;
+}
+
+.dash-card {
+  background-color: @md_surface_glass;
+  color: @md_on_surface;
+  border: 1px solid @md_outline_variant;
+  border-radius: 22px;
+  padding: 12px 14px;
+  min-width: 158px;
+}
+
+.dash-title {
+  font-size: 9pt;
+  font-weight: 600;
+  color: @md_on_surface_variant;
+}
+
+.dash-value {
+  font-size: 16pt;
+  font-weight: 700;
+  color: @md_on_surface;
+}
+
+.dash-sub {
+  font-size: 8.5pt;
+  color: @md_on_surface_variant;
+}
+
+progressbar.dash-bar trough {
+  min-height: 6px;
+  border-radius: 999px;
+  background-color: @md_surface_container_highest;
+}
+
+progressbar.dash-bar progress {
+  min-height: 6px;
+  border-radius: 999px;
+  background-color: @md_primary;
+}

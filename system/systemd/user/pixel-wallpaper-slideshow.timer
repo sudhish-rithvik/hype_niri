@@ -1,0 +1,10 @@
+[Unit]
+Description=Project Pixel Niri optional wallpaper slideshow timer
+
+[Timer]
+OnActiveSec=30m
+OnUnitActiveSec=30m
+Persistent=false
+
+[Install]
+WantedBy=timers.target

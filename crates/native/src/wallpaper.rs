@@ -31,9 +31,34 @@ const MAX_ANIMATION_FRAME_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_ANIMATION_WORK_BYTES: u64 = 1024 * 1024 * 1024;
 
 fn wallpaper_dir() -> Result<PathBuf> {
-    Ok(std::env::var_os("WALLPAPER_DIR")
-        .map(PathBuf::from)
-        .unwrap_or(runtime::home()?.join("pictures/wallpapers")))
+    if let Some(env_dir) = std::env::var_os("WALLPAPER_DIR") {
+        return Ok(PathBuf::from(env_dir));
+    }
+    let cfg_path = runtime::config_dir().join("pixel-niri/personalization.json");
+    if let Ok(bytes) = fs::read(cfg_path)
+        && let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes)
+        && let Some(dir) = val.get("wallpaper_dir").and_then(|v| v.as_str())
+    {
+        let p = PathBuf::from(dir);
+        if p.is_dir() {
+            return Ok(p);
+        }
+    }
+    Ok(runtime::home()?.join("pictures/wallpapers"))
+}
+
+fn configured_scaling_mode() -> String {
+    let cfg_path = runtime::config_dir().join("pixel-niri/personalization.json");
+    if let Ok(bytes) = fs::read(cfg_path)
+        && let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes)
+        && let Some(mode) = val.get("scaling_mode").and_then(|v| v.as_str())
+    {
+        return match mode {
+            "fit" | "crop" | "no" | "stretch" => mode.to_string(),
+            _ => "crop".into(),
+        };
+    }
+    "crop".into()
 }
 fn current_link() -> PathBuf {
     runtime::state_dir().join("niri/current_wallpaper")
@@ -426,6 +451,7 @@ fn build_request(
         prepared.push((group, animation));
     }
     let mut builder = ImageRequestBuilder::new(transition(animate))?;
+    let resize_mode = configured_scaling_mode();
     for (OutputGroup { dim, format, names }, animation) in prepared {
         builder.push(
             ImgSend {
@@ -435,7 +461,7 @@ fn build_request(
                 img: pixels(&image, dim, format)?,
             },
             "",
-            "crop",
+            &resize_mode,
             None,
             "Lanczos3",
             &names,
@@ -456,7 +482,12 @@ fn apply(path: &Path, animate: bool) -> Result<bool> {
     }
     let request = build_request(path, &outputs, animate)?;
     match request_at(&socket, RequestSend::Img(request))? {
-        Answer::Ok => Ok(true),
+        Answer::Ok => {
+            if let Err(error) = crate::theme::regenerate_for_wallpaper(path) {
+                eprintln!("Theme regeneration failed: {error}");
+            }
+            Ok(true)
+        }
         _ => Err(err("awww did not accept the wallpaper")),
     }
 }
@@ -481,10 +512,15 @@ pub async fn run(command: &str, args: &[String]) -> Result<()> {
                 update_link(&current, &first, |path| apply(path, false))?;
             }
         }
-        "random" => {
-            let images = images(&dir)?;
-            if !images.is_empty() {
-                let image = &images[rand::rng().random_range(0..images.len())];
+        "random" | "slideshow-next" => {
+            let mut candidates = images(&dir)?;
+            if candidates.len() > 1
+                && let Ok(active) = fs::canonicalize(&current)
+            {
+                candidates.retain(|p| fs::canonicalize(p).ok().as_ref() != Some(&active));
+            }
+            if !candidates.is_empty() {
+                let image = &candidates[rand::rng().random_range(0..candidates.len())];
                 update_link(&current, image, |path| apply(path, true))?;
             }
         }

@@ -1,15 +1,20 @@
+@import url("tokens.css");
+@import url("../pixel-niri/tokens.css");
+@import url("pixel-components.css");
+
 dialog {
-  background-color: #141414;
-  color: #d4d4d4;
+  background-color: @md_surface_container;
+  color: @md_on_surface;
+  font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", sans-serif;
 }
 
 dialog label {
-  font-size: 9pt;
+  font-size: 9.5pt;
 }
 
 dialog image {
   -gtk-icon-style: symbolic;
-  color: #d4d4d4;
+  color: @md_on_surface;
 }
 
 dialog box.dialog-vbox > box.horizontal > image {
@@ -19,68 +24,71 @@ dialog box.dialog-vbox > box.horizontal > image {
 
 dialog check {
   background-image: none;
-  background-color: #1e1e1e;
-  border: 1px solid #404040;
-  border-radius: 3px;
+  background-color: @md_surface_container_high;
+  border: 1px solid @md_outline;
+  border-radius: 6px;
   box-shadow: none;
   -gtk-icon-shadow: none;
-  color: #141414;
+  color: @md_on_primary;
 }
 
 dialog check:checked {
-  background-color: #d4d4d4;
-  border-color: #d4d4d4;
+  background-color: @md_primary;
+  border-color: @md_primary;
 }
 
 dialog entry {
-  min-height: 32px;
-  background-color: #1e1e1e;
-  color: #fff;
-  caret-color: #fff;
-  border: 1px solid #404040;
-  border-radius: 4px;
+  min-height: 36px;
+  background-color: @md_surface_container_low;
+  color: @md_on_surface;
+  caret-color: @md_primary;
+  border: 1px solid @md_outline_variant;
+  border-radius: 12px;
   box-shadow: none;
+  padding: 0 10px;
 }
 
 dialog entry:focus {
-  border-color: #d4d4d4;
+  border-color: @md_primary;
   box-shadow: none;
 }
 
 dialog entry selection {
-  background-color: #404040;
-  color: #fff;
+  background-color: @md_primary_container;
+  color: @md_on_primary_container;
 }
 
 dialog button {
   background-image: none;
-  background-color: #1e1e1e;
-  color: #d4d4d4;
-  border: 1px solid #404040;
-  border-radius: 4px;
+  background-color: @md_secondary_container;
+  color: @md_on_secondary_container;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
   box-shadow: none;
   text-shadow: none;
   -gtk-icon-shadow: none;
   transition:
-    background-color 180ms ease-out,
-    color 180ms ease-out;
+    background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 dialog button:hover {
-  background-color: #303030;
-  color: #fff;
+  background-color: @md_surface_container_highest;
+  color: @md_on_surface;
 }
 
 dialog button:active,
 dialog button:checked {
-  background-color: #404040;
-  color: #fff;
+  background-color: @md_primary;
+  color: @md_on_primary;
 }
 
-dialog *:focus {
-  outline-color: rgba(255, 255, 255, 0.4);
+dialog *:focus-visible {
+  outline: 2px solid @md_primary;
+  outline-offset: 2px;
 }
 
 dialog expander title > arrow {
-  color: #aaa;
+  color: @md_on_surface_variant;
 }

@@ -1,0 +1,37 @@
+/* Project Pixel Niri — Default Material You Design Tokens (Dark / Pixel Blue)
+ * Overridden dynamically at runtime by ~/.config/pixel-niri/tokens.css
+ */
+@define-color md_primary #a8c7fa;
+@define-color md_on_primary #062e6f;
+@define-color md_primary_container #0842a0;
+@define-color md_on_primary_container #d3e3fd;
+@define-color md_secondary #bbc7db;
+@define-color md_on_secondary #253140;
+@define-color md_secondary_container #3c4858;
+@define-color md_on_secondary_container #d7e3f7;
+@define-color md_tertiary #d6bee4;
+@define-color md_on_tertiary #3b2948;
+@define-color md_tertiary_container #523f5f;
+@define-color md_on_tertiary_container #f2daff;
+@define-color md_background #111316;
+@define-color md_on_background #e2e2e6;
+@define-color md_surface #111316;
+@define-color md_on_surface #e2e2e6;
+@define-color md_surface_variant #43474e;
+@define-color md_on_surface_variant #c3c6cf;
+@define-color md_surface_container_lowest #0c0e11;
+@define-color md_surface_container_low #191c20;
+@define-color md_surface_container #1d2024;
+@define-color md_surface_container_high #282a2f;
+@define-color md_surface_container_highest #33353a;
+@define-color md_outline #8d9199;
+@define-color md_outline_variant #43474e;
+@define-color md_error #f2b8b5;
+@define-color md_on_error #601410;
+@define-color md_error_container #8c1d18;
+@define-color md_on_error_container #f9dedc;
+@define-color md_shadow #000000;
+@define-color md_scrim #000000;
+@define-color md_surface_glass rgba(29, 32, 36, 0.90);
+@define-color md_hover_tint rgba(226, 226, 230, 0.08);
+@define-color md_active_tint rgba(226, 226, 230, 0.14);

@@ -1,29 +1,32 @@
-font=JetBrains Mono, Symbols Nerd Font, monospace 10
-background-color=#141414dd
-text-color=#d4d4d4
-border-color=#ffffff
-border-size=2
-border-radius=4
-progress-color=#404040ff
-width=350
-height=120
-margin=4
-padding=12
+font=Plus Jakarta Sans, Inter, Adwaita Sans, Roboto, sans-serif 10
+background-color=#1d2024ee
+text-color=#e2e2e6
+border-color=#43474e
+border-size=1
+border-radius=20
+progress-color=over #0842a0
+width=360
+height=140
+margin=10
+padding=14
 default-timeout=5000
 max-visible=3
+history=1
+max-history=50
 layer=overlay
 anchor=top-right
 icon-path=/usr/share/icons/Papirus-Dark
 
 [urgency=low]
-background-color=#141414dd
-border-color=#666666
+border-color=#43474e
+default-timeout=3500
 
 [urgency=normal]
-background-color=#141414dd
-border-color=#ffffff
+border-color=#a8c7fa
 
 [urgency=critical]
-background-color=#141414dd
-border-color=#ffffff
+border-color=#f2b8b5
 default-timeout=0
+
+[mode=do-not-disturb]
+invisible=1

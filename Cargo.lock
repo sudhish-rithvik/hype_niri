@@ -1830,6 +1830,70 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
 
 [[package]]
+name = "pixel-dock"
+version = "0.1.0"
+dependencies = [
+ "gio-unix",
+ "glib-unix",
+ "gtk4",
+ "gtk4-layer-shell",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "pixel-notifications"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "gtk4-layer-shell",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "pixel-quick-settings"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "gtk4-layer-shell",
+ "libpulse-binding",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "pixel-settings"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "serde_json",
+]
+
+[[package]]
+name = "pixel-style"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "pixel-widgets"
+version = "0.1.0"
+dependencies = [
+ "glib-unix",
+ "gtk4",
+ "gtk4-layer-shell",
+ "libc",
+ "reqwest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,43 @@
+window#pixel-settings-window {
+  background-color: @md_surface;
+  color: @md_on_surface;
+  font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", sans-serif;
+}
+
+.settings-sidebar {
+  background-color: @md_surface_container_low;
+  border-right: 1px solid @md_outline_variant;
+  padding: 16px 10px;
+}
+
+button.settings-nav-btn {
+  background-image: none;
+  background-color: transparent;
+  color: @md_on_surface_variant;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 600;
+  transition: background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+}
+
+button.settings-nav-btn:hover {
+  background-color: @md_hover_tint;
+  color: @md_on_surface;
+}
+
+button.settings-nav-btn.active {
+  background-color: @md_primary_container;
+  color: @md_on_primary_container;
+}
+
+.settings-card {
+  background-color: @md_surface_container;
+  border: 1px solid @md_outline_variant;
+  border-radius: 20px;
+  padding: 14px 16px;
+}
+
+.settings-row {
+  padding: 6px 0;
+}

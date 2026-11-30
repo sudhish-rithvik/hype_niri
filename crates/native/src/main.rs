@@ -77,6 +77,7 @@ async fn run_desktop(command: &str, arguments: &[String]) -> Result<()> {
         "emoji" => hype_desktop::emoji::run(arguments).await,
         "media" => hype_desktop::media::run(arguments).await,
         "wallpaper" => wallpaper::run(command, arguments).await,
+        "theme" => hype_desktop::theme::run(arguments).await,
         "monitors" | "prepare-sleep" | "suspend-now" | "lock-dim" | "copilot-shortcut"
         | "copilot-display" | "lock" | "lock-screen" => session::run(command, arguments).await,
         "caffeine" => caffeine::run(command, arguments).await,
