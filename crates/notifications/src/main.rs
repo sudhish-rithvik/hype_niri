@@ -51,6 +51,7 @@ fn load_styles(runtime_provider: &gtk::CssProvider) -> Result<(), String> {
 
 struct ShadeState {
     window: gtk::ApplicationWindow,
+    revealer: gtk::Revealer,
     runtime_provider: gtk::CssProvider,
     show_history: Cell<bool>,
     dnd_btn: gtk::Button,
@@ -436,11 +437,20 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<S
     footer.append(&clear_btn);
     shade.append(&footer);
 
-    backdrop.append(&shade);
+    let revealer = gtk::Revealer::new();
+    revealer.set_transition_type(gtk::RevealerTransitionType::SlideDown);
+    revealer.set_transition_duration(220);
+    revealer.set_halign(gtk::Align::End);
+    revealer.set_valign(gtk::Align::Start);
+    revealer.set_child(Some(&shade));
+    revealer.set_reveal_child(true);
+
+    backdrop.append(&revealer);
     window.set_child(Some(&backdrop));
 
     let state = Rc::new(ShadeState {
         window: window.clone(),
+        revealer,
         runtime_provider: runtime_provider.clone(),
         show_history: Cell::new(false),
         dnd_btn,
@@ -619,15 +629,27 @@ fn main() -> glib::ExitCode {
         if let Some(st) = s.borrow().as_ref() {
             if arg == Some("--toggle") && already_initialized {
                 let next = !st.window.is_visible();
-                st.window.set_visible(next);
                 if next {
                     st.reload_css();
                     st.refresh_all();
+                    st.revealer.set_reveal_child(false);
+                    st.window.set_visible(true);
+                    let rev = st.revealer.clone();
+                    glib::idle_add_local_once(move || rev.set_reveal_child(true));
+                } else {
+                    st.revealer.set_reveal_child(false);
+                    let win = st.window.clone();
+                    glib::timeout_add_local_once(Duration::from_millis(220), move || {
+                        win.set_visible(false);
+                    });
                 }
             } else {
-                st.window.set_visible(true);
                 st.reload_css();
                 st.refresh_all();
+                st.revealer.set_reveal_child(false);
+                st.window.set_visible(true);
+                let rev = st.revealer.clone();
+                glib::idle_add_local_once(move || rev.set_reveal_child(true));
             }
         }
         glib::ExitCode::SUCCESS

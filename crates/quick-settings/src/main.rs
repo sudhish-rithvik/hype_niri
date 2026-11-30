@@ -272,17 +272,27 @@ impl AppState {
         set_tile_state(&self.night_tile, nl_active, nl_avail, &nl_sub);
 
         // Sliders
+        self.sync_sliders();
+    }
+
+    fn sync_sliders(&self) {
         self.syncing_sliders.set(true);
         if let Some((_, pct)) = services::read_backlight_percent() {
             self.bright_row.set_visible(true);
-            self.bright_scale.set_value(pct);
-            self.bright_pct.set_text(&format!("{}%", pct.round() as i32));
+            let rounded = pct.round();
+            if (self.bright_scale.value() - rounded).abs() >= 0.5 {
+                self.bright_scale.set_value(rounded);
+            }
+            self.bright_pct.set_text(&format!("{}%", rounded as i32));
         } else {
             self.bright_row.set_visible(false);
         }
         if let Ok((vol, muted)) = services::read_volume() {
-            self.vol_scale.set_value(vol);
-            self.vol_pct.set_text(&format!("{}%", vol.round() as i32));
+            let rounded = vol.round();
+            if (self.vol_scale.value() - rounded).abs() >= 0.5 {
+                self.vol_scale.set_value(rounded);
+            }
+            self.vol_pct.set_text(&format!("{}%", rounded as i32));
             self.vol_btn.set_icon_name(if muted {
                 "audio-volume-muted-symbolic"
             } else {
@@ -940,13 +950,14 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
         });
     });
 
-    // Clock tick while visible
+    // Clock + slider sync while visible (zero polling when hidden)
     let weak = Rc::downgrade(&state);
-    glib::timeout_add_local(Duration::from_secs(15), move || {
+    glib::timeout_add_local(Duration::from_millis(500), move || {
         if let Some(s) = weak.upgrade()
             && s.window.is_visible()
         {
             s.refresh_clock();
+            s.sync_sliders();
         }
         glib::ControlFlow::Continue
     });

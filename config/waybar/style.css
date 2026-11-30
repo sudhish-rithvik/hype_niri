@@ -45,8 +45,10 @@ window#waybar.hidden {
   padding: 0 12px;
   margin: 5px 2px;
   transition:
-    background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
-    color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+    background-color 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    color 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    padding 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    box-shadow 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 #custom-launcher,
@@ -152,4 +154,5 @@ window#waybar.hidden {
 #custom-quick-settings:hover,
 #custom-power:hover {
   background-color: @md_surface_container_highest;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }

@@ -53,10 +53,19 @@ button.pixel-btn-primary {
   border-radius: 999px;
   padding: 8px 18px;
   font-weight: 600;
-  transition: opacity 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    transform 140ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    box-shadow 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
-button.pixel-btn-primary:hover { opacity: 0.92; }
-button.pixel-btn-primary:active { opacity: 0.84; }
+button.pixel-btn-primary:hover {
+  opacity: 0.94;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+button.pixel-btn-primary:active {
+  opacity: 0.86;
+  transform: scale(0.96);
+}
 button.pixel-btn-primary:disabled {
   background-color: @md_surface_variant;
   color: @md_on_surface_variant;
@@ -71,10 +80,15 @@ button.pixel-btn-secondary {
   border-radius: 999px;
   padding: 8px 16px;
   font-weight: 600;
-  transition: background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    transform 140ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 button.pixel-btn-secondary:hover { background-color: @md_surface_container_highest; }
-button.pixel-btn-secondary:active { background-color: @md_hover_tint; }
+button.pixel-btn-secondary:active {
+  background-color: @md_hover_tint;
+  transform: scale(0.96);
+}
 
 button.pixel-btn-icon {
   background-image: none;
@@ -85,9 +99,12 @@ button.pixel-btn-icon {
   min-width: 38px;
   min-height: 38px;
   padding: 0;
-  transition: background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
+    transform 140ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 button.pixel-btn-icon:hover { background-color: @md_surface_container_highest; }
+button.pixel-btn-icon:active { transform: scale(0.94); }
 button.pixel-btn-icon:checked {
   background-color: @md_primary;
   color: @md_on_primary;
