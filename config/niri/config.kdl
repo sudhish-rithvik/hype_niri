@@ -42,7 +42,7 @@ layout {
         proportion 0.66667
     }
 
-    default-column-width { proportion 0.5; }
+    default-column-width { proportion 1.0; }
 
     focus-ring {
         off
@@ -231,7 +231,6 @@ window-rule {
 }
 
 spawn-at-startup "~/.config/scripts/hype-control" "start-waybar"
-spawn-at-startup "~/.config/scripts/pixel-dock"
 spawn-at-startup "~/.config/scripts/pixel-widgets"
 spawn-at-startup "~/.config/scripts/hype-notch"
 

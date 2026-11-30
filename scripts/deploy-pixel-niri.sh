@@ -77,7 +77,7 @@ fi
 
 want niri && backup_and_copy "$REPO_DIR/config/niri/config.kdl" "$HOME/.config/niri/config.kdl"
 want waybar && backup_and_copy "$REPO_DIR/config/waybar/config.jsonc" "$HOME/.config/waybar/config.jsonc" && backup_and_copy "$REPO_DIR/config/waybar/style.css" "$HOME/.config/waybar/style.css"
-want gtk && backup_and_copy "$REPO_DIR/config/gtk/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" && backup_and_copy "$REPO_DIR/config/gtk/tokens.css" "$HOME/.config/gtk-4.0/tokens.css" && backup_and_copy "$REPO_DIR/config/gtk/pixel-components.css" "$HOME/.config/gtk-4.0/pixel-components.css"
+want gtk && backup_and_copy "$REPO_DIR/config/gtk/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" && backup_and_copy "$REPO_DIR/config/gtk/tokens.css" "$HOME/.config/gtk-4.0/tokens.css" && backup_and_copy "$REPO_DIR/config/gtk/pixel-components.css" "$HOME/.config/gtk-4.0/pixel-components.css" && backup_and_copy "$REPO_DIR/config/gtk/gtk.css" "$HOME/.config/gtk-3.0/gtk.css" && backup_and_copy "$REPO_DIR/config/gtk/tokens.css" "$HOME/.config/gtk-3.0/tokens.css" && backup_and_copy "$REPO_DIR/config/gtk/pixel-components.css" "$HOME/.config/gtk-3.0/pixel-components.css"
 want mako && backup_and_copy "$REPO_DIR/config/mako/config" "$HOME/.config/mako/config"
 want fontconfig && backup_and_copy "$REPO_DIR/config/fontconfig/60-hype-niri-fonts.conf" "$HOME/.config/fontconfig/conf.d/60-hype-niri-fonts.conf"
 want hypr && backup_and_copy "$REPO_DIR/config/hypr/hyprlock.conf" "$HOME/.config/hypr/hyprlock.conf" && backup_and_copy "$REPO_DIR/config/hypr/hypridle.conf" "$HOME/.config/hypr/hypridle.conf"

@@ -204,7 +204,11 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) {
     open_style.add_css_class("pixel-btn-primary");
     open_style.set_halign(gtk::Align::Start);
     open_style.connect_clicked(|_| {
-        let _ = Command::new("pixel-style").spawn();
+        let _ = Command::new(
+            Path::new(&std::env::var_os("HOME").unwrap_or_default())
+                .join(".config/scripts/pixel-style"),
+        )
+        .spawn();
     });
     c_theme.append(&mode_row);
     c_theme.append(&accent_row);
@@ -245,7 +249,12 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) {
     open_qs.add_css_class("pixel-btn-primary");
     open_qs.set_halign(gtk::Align::Start);
     open_qs.connect_clicked(|_| {
-        let _ = Command::new("pixel-quick-settings").arg("--toggle").spawn();
+        let _ = Command::new(
+            Path::new(&std::env::var_os("HOME").unwrap_or_default())
+                .join(".config/scripts/pixel-quick-settings"),
+        )
+        .arg("--toggle")
+        .spawn();
     });
     c_qs.append(&open_qs);
     page_qs.append(&c_qs);
@@ -276,7 +285,12 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) {
     open_shade.add_css_class("pixel-btn-primary");
     open_shade.set_halign(gtk::Align::Start);
     open_shade.connect_clicked(|_| {
-        let _ = Command::new("pixel-notifications").arg("--toggle").spawn();
+        let _ = Command::new(
+            Path::new(&std::env::var_os("HOME").unwrap_or_default())
+                .join(".config/scripts/pixel-notifications"),
+        )
+        .arg("--toggle")
+        .spawn();
     });
     c_notif.append(&dnd_row);
     c_notif.append(&open_shade);

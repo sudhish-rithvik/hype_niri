@@ -334,12 +334,6 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<S
     shade.set_margin_top(54);
     shade.set_margin_end(10);
 
-    let card_click = gtk::GestureClick::new();
-    card_click.connect_pressed(|g, _, _, _| {
-        g.set_state(gtk::EventSequenceState::Claimed);
-    });
-    shade.add_controller(card_click);
-
     // Header
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     let title = gtk::Label::new(Some("Notifications"));
@@ -472,9 +466,16 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<S
             s.window.set_visible(false);
         }
     });
-    let weak = Rc::downgrade(&state);
     let outside = gtk::GestureClick::new();
-    outside.connect_pressed(move |_, _, _, _| {
+    let shade_ref = shade.clone();
+    let backdrop_ref = backdrop.clone();
+    let weak = Rc::downgrade(&state);
+    outside.connect_pressed(move |_, _, x, y| {
+        if let Some(bounds) = shade_ref.compute_bounds(&backdrop_ref)
+            && bounds.contains_point(&gtk::graphene::Point::new(x as f32, y as f32))
+        {
+            return;
+        }
         if let Some(s) = weak.upgrade() {
             s.window.set_visible(false);
         }
@@ -613,9 +614,10 @@ fn main() -> glib::ExitCode {
             app.quit();
             return glib::ExitCode::SUCCESS;
         }
+        let already_initialized = s.borrow().is_some();
         app.activate();
         if let Some(st) = s.borrow().as_ref() {
-            if arg == Some("--toggle") {
+            if arg == Some("--toggle") && already_initialized {
                 let next = !st.window.is_visible();
                 st.window.set_visible(next);
                 if next {

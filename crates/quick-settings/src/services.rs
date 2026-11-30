@@ -268,9 +268,32 @@ pub async fn set_bt_powered(powered: bool) -> Result<(), String> {
     let conn = gio::bus_get_future(gio::BusType::System)
         .await
         .map_err(|e| e.to_string())?;
+    let mut adapter_path = String::from("/org/bluez/hci0");
+    if let Ok(reply) = conn
+        .call_future(
+            Some("org.bluez"),
+            "/",
+            "org.freedesktop.DBus.ObjectManager",
+            "GetManagedObjects",
+            None,
+            None,
+            gio::DBusCallFlags::NONE,
+            1000,
+        )
+        .await
+    {
+        type Managed = HashMap<String, HashMap<String, HashMap<String, glib::Variant>>>;
+        if let Some((objects,)) = reply.get::<(Managed,)>()
+            && let Some((path, _)) = objects
+                .into_iter()
+                .find(|(_, ifaces)| ifaces.contains_key("org.bluez.Adapter1"))
+        {
+            adapter_path = path;
+        }
+    }
     conn.call_future(
         Some("org.bluez"),
-        "/org/bluez/hci0",
+        &adapter_path,
         "org.freedesktop.DBus.Properties",
         "Set",
         Some(&("org.bluez.Adapter1", "Powered", powered.to_variant()).to_variant()),

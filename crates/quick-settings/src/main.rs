@@ -436,13 +436,6 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     card.set_margin_top(54);
     card.set_margin_end(10);
 
-    // Prevent clicks inside card from propagating to backdrop close
-    let card_click = gtk::GestureClick::new();
-    card_click.connect_pressed(|g, _, _, _| {
-        g.set_state(gtk::EventSequenceState::Claimed);
-    });
-    card.add_controller(card_click);
-
     // Header
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let clock_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -720,9 +713,16 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
             s.window.set_visible(false);
         }
     });
-    let weak = Rc::downgrade(&state);
     let outside = gtk::GestureClick::new();
-    outside.connect_pressed(move |_, _, _, _| {
+    let card_ref = card.clone();
+    let backdrop_ref = backdrop.clone();
+    let weak = Rc::downgrade(&state);
+    outside.connect_pressed(move |_, _, x, y| {
+        if let Some(bounds) = card_ref.compute_bounds(&backdrop_ref)
+            && bounds.contains_point(&gtk::graphene::Point::new(x as f32, y as f32))
+        {
+            return;
+        }
         if let Some(s) = weak.upgrade() {
             s.window.set_visible(false);
         }
@@ -992,16 +992,20 @@ fn main() -> glib::ExitCode {
             app.quit();
             return glib::ExitCode::SUCCESS;
         }
+        let already_initialized = slot.borrow().is_some();
         app.activate();
         if let Some(st) = slot.borrow().as_ref() {
-            if arg == Some("--toggle") {
+            if arg == Some("--toggle") && already_initialized {
                 let next = !st.window.is_visible();
                 st.window.set_visible(next);
                 if next {
+                    st.reload_theme_css();
                     st.stack.set_visible_child_name("main");
                     st.refresh_all();
                 }
             } else {
+                st.reload_theme_css();
+                st.stack.set_visible_child_name("main");
                 st.window.set_visible(true);
                 st.refresh_all();
             }
