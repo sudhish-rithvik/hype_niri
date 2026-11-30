@@ -16,7 +16,7 @@
     "clock"
   ],
   "modules-right": [
-    "tray",
+    "group/tray-drawer",
     "custom/notifications",
     "group/status-pill",
     "custom/quick-settings",
@@ -39,6 +39,26 @@
     "interval": 15,
     "format": "{:%H:%M  ·  %a, %b %d}",
     "tooltip-format": "<big>{:%A, %B %d, %Y}</big>\n<tt><small>{calendar}</small></tt>"
+  },
+
+  "group/tray-drawer": {
+    "orientation": "horizontal",
+    "drawer": {
+      "transition-duration": 200,
+      "children-class": "tray-drawer-item",
+      "transition-left-to-right": false,
+      "click-to-reveal": true
+    },
+    "modules": [
+      "custom/tray-arrow",
+      "tray"
+    ]
+  },
+
+  "custom/tray-arrow": {
+    "format": "󰅁",
+    "tooltip": true,
+    "tooltip-format": "Running apps"
   },
 
   "tray": {

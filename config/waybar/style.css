@@ -33,6 +33,7 @@ window#waybar.hidden {
 
 #custom-launcher,
 #clock,
+#custom-tray-arrow,
 #tray,
 #custom-notifications,
 #status-pill,
@@ -49,6 +50,7 @@ window#waybar.hidden {
 }
 
 #custom-launcher,
+#custom-tray-arrow,
 #custom-notifications,
 #custom-quick-settings,
 #custom-power {
@@ -144,6 +146,7 @@ window#waybar.hidden {
 
 #custom-launcher:hover,
 #clock:hover,
+#custom-tray-arrow:hover,
 #custom-notifications:hover,
 #status-pill:hover,
 #custom-quick-settings:hover,
