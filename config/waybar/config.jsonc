@@ -10,7 +10,8 @@
 
   "modules-left": [
     "custom/launcher",
-    "niri/workspaces"
+    "niri/workspaces",
+    "group/system-pill"
   ],
   "modules-center": [
     "clock"
@@ -33,6 +34,30 @@
   "niri/workspaces": {
     "format": "{index}",
     "on-click": "activate"
+  },
+
+  "group/system-pill": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "memory", "custom/temperature"]
+  },
+
+  "cpu": {
+    "interval": 3,
+    "format": "󰍛 {usage}%",
+    "tooltip-format": "CPU usage: {usage}%"
+  },
+
+  "memory": {
+    "interval": 5,
+    "format": "󰘚 {percentage}%",
+    "tooltip-format": "RAM: {used:0.1f}GB / {total:0.1f}GB ({percentage}%)"
+  },
+
+  "custom/temperature": {
+    "exec": "~/.config/scripts/hype-status temperature",
+    "return-type": "json",
+    "restart-interval": 5,
+    "format": "󰔏 {text}"
   },
 
   "clock": {

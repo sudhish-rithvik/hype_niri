@@ -473,10 +473,17 @@ fn build_request(
 fn apply(path: &Path, animate: bool) -> Result<bool> {
     ensure_daemon()?;
     let socket = socket_path();
-    let outputs = match request_at(&socket, RequestSend::Query)? {
-        Answer::Info(outputs) => outputs,
-        _ => return Err(err("awww returned an invalid output query response")),
-    };
+    let mut outputs: Box<[BgInfo]> = Box::default();
+    for attempt in 0..8 {
+        outputs = match request_at(&socket, RequestSend::Query)? {
+            Answer::Info(outputs) => outputs,
+            _ => return Err(err("awww returned an invalid output query response")),
+        };
+        if !outputs.is_empty() || attempt == 7 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
     if outputs.is_empty() {
         return Ok(false);
     }
