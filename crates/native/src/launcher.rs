@@ -191,7 +191,7 @@ async fn choose(title: &str, apps: &[gio::AppInfo]) -> Result<()> {
 
 pub async fn run() -> Result<()> {
     let apps = applications(None);
-    let Some(window) = dialog::window("Pixel Launcher", 560, 480)? else {
+    let Some(window) = dialog::window("Spotlight Search", 640, 440)? else {
         return Ok(());
     };
     window.set_decorated(false);
@@ -201,16 +201,18 @@ pub async fn run() -> Result<()> {
     let active_cat = Rc::new(RefCell::new(Category::All));
     let launched = Rc::new(RefCell::new(None::<usize>));
 
-    let root = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    let root = gtk::Box::new(gtk::Orientation::Vertical, 4);
 
-    // Search row with icon + clear button
-    let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    search_row.add_css_class("picker-search-row");
-    search_row.append(&gtk::Image::from_icon_name("system-search-symbolic"));
+    // Spotlight Search Bar
+    let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    search_row.add_css_class("spotlight-bar");
+    let search_icon = gtk::Image::from_icon_name("system-search-symbolic");
+    search_icon.set_pixel_size(22);
+    search_row.append(&search_icon);
     let search = gtk::Entry::new();
-    search.add_css_class("picker-search");
+    search.add_css_class("spotlight-entry");
     search.set_hexpand(true);
-    search.set_placeholder_text(Some("Search applications by name or description..."));
+    search.set_placeholder_text(Some("Spotlight Search"));
     let clear_btn = gtk::Button::from_icon_name("edit-clear-symbolic");
     clear_btn.add_css_class("launcher-chip");
     clear_btn.set_visible(false);
@@ -223,6 +225,7 @@ pub async fn run() -> Result<()> {
     let chips_row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     chips_row.set_margin_start(14);
     chips_row.set_margin_end(14);
+    chips_row.set_margin_top(6);
     let mut chip_btns = Vec::new();
     for cat in Category::ALL {
         let btn = gtk::Button::with_label(cat.label());
@@ -243,8 +246,8 @@ pub async fn run() -> Result<()> {
         let item = item.downcast_ref::<gtk::ListItem>().unwrap();
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         let img = gtk::Image::new();
-        img.set_pixel_size(28);
-        img.set_size_request(28, 28);
+        img.set_pixel_size(32);
+        img.set_size_request(32, 32);
         let text_box = gtk::Box::new(gtk::Orientation::Vertical, 1);
         text_box.set_hexpand(true);
         let name = gtk::Label::new(None);

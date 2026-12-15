@@ -27,7 +27,7 @@
   "custom/launcher": {
     "format": "󰀻",
     "tooltip": true,
-    "tooltip-format": "Pixel Launcher (Super+A)",
+    "tooltip-format": "Spotlight Search (Super+A)",
     "on-click": "~/.config/scripts/hype-control app-launcher"
   },
 

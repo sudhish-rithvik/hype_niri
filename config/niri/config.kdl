@@ -181,7 +181,15 @@ include "opacity.kdl"
 
 layer-rule {
     match namespace="^waybar$"
-    geometry-corner-radius 22
+    geometry-corner-radius 16
+    background-effect { blur true; }
+    shadow {
+        on
+        softness 14
+        spread 1
+        offset x=0 y=4
+        color "#00000044"
+    }
 }
 
 layer-rule {
@@ -191,12 +199,28 @@ layer-rule {
 
 layer-rule {
     match namespace="^pixel-quick-settings$"
-    geometry-corner-radius 28
+    geometry-corner-radius 24
+    background-effect { blur true; }
+    shadow {
+        on
+        softness 24
+        spread 2
+        offset x=0 y=8
+        color "#00000055"
+    }
 }
 
 layer-rule {
     match namespace="^pixel-notifications$"
-    geometry-corner-radius 28
+    geometry-corner-radius 24
+    background-effect { blur true; }
+    shadow {
+        on
+        softness 24
+        spread 2
+        offset x=0 y=8
+        color "#00000055"
+    }
 }
 
 layer-rule {
@@ -228,6 +252,8 @@ window-rule {
     match app-id="^dev[.]hype_niri[.]Control$"
     open-floating true
     open-focused true
+    geometry-corner-radius 20
+    background-effect { blur true; }
     border { off; }
 }
 

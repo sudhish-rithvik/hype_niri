@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+escape_pango() {
+  local s="$1"
+  s="${s//&/&amp;}"
+  s="${s//</&lt;}"
+  s="${s//>/&gt;}"
+  printf '%s' "$s"
+}
+
+# 1. Check Low Battery (<= 20% and Discharging)
+for bat in /sys/class/power_supply/BAT*; do
+  [ -d "$bat" ] || continue
+  cap=$(cat "$bat/capacity" 2>/dev/null || echo 100)
+  status=$(cat "$bat/status" 2>/dev/null || echo "Unknown")
+  if [ "$status" = "Discharging" ] && [ "$cap" -le 20 ]; then
+    printf '{"text":"Low Battery  <span color='\''#ff453a'\''><b>%s%%</b></span>  󰁻","class":"low-battery","tooltip":"Battery low: %s%%"}\n' "$cap" "$cap"
+    exit 0
+  fi
+  if [ "$status" = "Charging" ]; then
+    printf '{"text":"Charging  <span color='\''#30d158'\''><b>%s%%</b></span>  󰂄","class":"charging","tooltip":"Charging: %s%%"}\n' "$cap" "$cap"
+    exit 0
+  fi
+  break
+done
+
+# 2. Check Music Playing (MPRIS via playerctl)
+if command -v playerctl >/dev/null 2>&1; then
+  pstatus=$(playerctl status 2>/dev/null || true)
+  if [ "$pstatus" = "Playing" ]; then
+    title=$(playerctl metadata --format '{{title}}' 2>/dev/null || echo "Playing")
+    if [ "${#title}" -gt 26 ]; then
+      title="${title:0:25}…"
+    fi
+    title_esc=$(escape_pango "$title")
+    printf '{"text":"󰎈  <span color='\''#30d158'\''>▂▄▆▄</span>  %s","class":"playing","tooltip":"Now playing: %s"}\n' "$title_esc" "$title_esc"
+    exit 0
+  fi
+fi
+
+# 3. Check Do Not Disturb (makoctl)
+if command -v makoctl >/dev/null 2>&1; then
+  if makoctl mode 2>/dev/null | grep -qx "do-not-disturb"; then
+    printf '{"text":"<span color='\''#bf5af2'\''>󰖔</span>  Do Not Disturb  <span color='\''#bf5af2'\''>On</span>","class":"dnd","tooltip":"Do Not Disturb is On"}\n'
+    exit 0
+  fi
+fi
+
+# 4. Default: Time · Date
+now=$(date +"%H:%M · %a, %b %d")
+printf '{"text":"%s","class":"idle","tooltip":"Click to open Dynamic Island"}\n' "$now"

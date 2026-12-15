@@ -96,7 +96,7 @@ pub fn parse_nmcli_wifi_list(output: &str) -> (Option<String>, Vec<WifiNetwork>)
     (active, networks)
 }
 
-pub fn read_wifi_state() -> WifiState {
+pub fn read_wifi_state_rescan(rescan: bool) -> WifiState {
     let Ok(radio) = Command::new("nmcli").args(["radio", "wifi"]).output() else {
         return WifiState {
             available: false,
@@ -122,8 +122,9 @@ pub fn read_wifi_state() -> WifiState {
             networks: Vec::new(),
         };
     }
+    let rescan_arg = if rescan { "yes" } else { "no" };
     let list_out = Command::new("nmcli")
-        .args(["-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", "no"])
+        .args(["-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", rescan_arg])
         .output()
         .ok()
         .filter(|o| o.status.success())
@@ -136,6 +137,23 @@ pub fn read_wifi_state() -> WifiState {
         active_ssid,
         networks,
     }
+}
+
+pub fn read_wifi_state() -> WifiState {
+    read_wifi_state_rescan(false)
+}
+
+pub fn has_saved_wifi_profile(ssid: &str) -> bool {
+    Command::new("nmcli")
+        .args(["-t", "-f", "NAME", "connection", "show"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .is_some_and(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .lines()
+                .any(|l| l.trim() == ssid)
+        })
 }
 
 pub fn set_wifi_enabled(enabled: bool) -> Result<(), String> {
@@ -151,15 +169,24 @@ pub fn set_wifi_enabled(enabled: bool) -> Result<(), String> {
     }
 }
 
-pub fn connect_wifi(ssid: &str) -> Result<(), String> {
-    let out = Command::new("nmcli")
-        .args(["dev", "wifi", "connect", ssid])
+pub fn connect_wifi(ssid: &str, password: Option<&str>) -> Result<(), String> {
+    let mut cmd = Command::new("nmcli");
+    cmd.args(["dev", "wifi", "connect", ssid]);
+    if let Some(pw) = password.filter(|p| !p.is_empty()) {
+        cmd.args(["password", pw]);
+    }
+    let out = cmd
         .output()
         .map_err(|e| format!("Failed to run nmcli: {e}"))?;
     if out.status.success() {
         Ok(())
     } else {
-        Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+        let err_msg = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        if err_msg.is_empty() {
+            Err(String::from_utf8_lossy(&out.stdout).trim().to_string())
+        } else {
+            Err(err_msg)
+        }
     }
 }
 
@@ -239,7 +266,14 @@ pub async fn read_bt_state() -> BtState {
         if let Some(dev) = ifaces.get("org.bluez.Device1") {
             let paired = dev.get("Paired").and_then(|v| v.get::<bool>()).unwrap_or(false);
             let connected = dev.get("Connected").and_then(|v| v.get::<bool>()).unwrap_or(false);
-            if !paired && !connected {
+            let named = dev
+                .get("Name")
+                .or_else(|| dev.get("Alias"))
+                .and_then(|v| v.str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty());
+            // Show all paired/connected devices, plus named newly discovered devices.
+            if !paired && !connected && named.is_none() {
                 continue;
             }
             let name = dev
@@ -256,7 +290,12 @@ pub async fn read_bt_state() -> BtState {
             });
         }
     }
-    devices.sort_by(|a, b| b.connected.cmp(&a.connected).then(a.name.cmp(&b.name)));
+    devices.sort_by(|a, b| {
+        b.connected
+            .cmp(&a.connected)
+            .then(b.paired.cmp(&a.paired))
+            .then(a.name.cmp(&b.name))
+    });
     BtState {
         available,
         powered,
@@ -264,11 +303,7 @@ pub async fn read_bt_state() -> BtState {
     }
 }
 
-pub async fn set_bt_powered(powered: bool) -> Result<(), String> {
-    let conn = gio::bus_get_future(gio::BusType::System)
-        .await
-        .map_err(|e| e.to_string())?;
-    let mut adapter_path = String::from("/org/bluez/hci0");
+async fn bt_adapter_path(conn: &gio::DBusConnection) -> String {
     if let Ok(reply) = conn
         .call_future(
             Some("org.bluez"),
@@ -288,9 +323,17 @@ pub async fn set_bt_powered(powered: bool) -> Result<(), String> {
                 .into_iter()
                 .find(|(_, ifaces)| ifaces.contains_key("org.bluez.Adapter1"))
         {
-            adapter_path = path;
+            return path;
         }
     }
+    String::from("/org/bluez/hci0")
+}
+
+pub async fn set_bt_powered(powered: bool) -> Result<(), String> {
+    let conn = gio::bus_get_future(gio::BusType::System)
+        .await
+        .map_err(|e| e.to_string())?;
+    let adapter_path = bt_adapter_path(&conn).await;
     conn.call_future(
         Some("org.bluez"),
         &adapter_path,
@@ -306,23 +349,94 @@ pub async fn set_bt_powered(powered: bool) -> Result<(), String> {
     Ok(())
 }
 
+pub async fn set_bt_discovery(start: bool) -> Result<(), String> {
+    let conn = gio::bus_get_future(gio::BusType::System)
+        .await
+        .map_err(|e| e.to_string())?;
+    let adapter_path = bt_adapter_path(&conn).await;
+    let method = if start { "StartDiscovery" } else { "StopDiscovery" };
+    let _ = conn
+        .call_future(
+            Some("org.bluez"),
+            &adapter_path,
+            "org.bluez.Adapter1",
+            method,
+            None,
+            None,
+            gio::DBusCallFlags::NONE,
+            2000,
+        )
+        .await;
+    Ok(())
+}
+
+pub async fn pair_and_connect_bt_device(path: &str) -> Result<(), String> {
+    let conn = gio::bus_get_future(gio::BusType::System)
+        .await
+        .map_err(|e| e.to_string())?;
+    conn.call_future(
+        Some("org.bluez"),
+        path,
+        "org.bluez.Device1",
+        "Pair",
+        None,
+        None,
+        gio::DBusCallFlags::NONE,
+        15000,
+    )
+    .await
+    .map_err(|e| format!("Pairing failed: {e}"))?;
+    let _ = conn
+        .call_future(
+            Some("org.bluez"),
+            path,
+            "org.freedesktop.DBus.Properties",
+            "Set",
+            Some(&("org.bluez.Device1", "Trusted", true.to_variant()).to_variant()),
+            None,
+            gio::DBusCallFlags::NONE,
+            1500,
+        )
+        .await;
+    conn.call_future(
+        Some("org.bluez"),
+        path,
+        "org.bluez.Device1",
+        "Connect",
+        None,
+        None,
+        gio::DBusCallFlags::NONE,
+        8000,
+    )
+    .await
+    .map_err(|e| format!("Bluetooth Connect failed: {e}"))?;
+    Ok(())
+}
+
 pub async fn toggle_bt_device(path: &str, connect: bool) -> Result<(), String> {
     let conn = gio::bus_get_future(gio::BusType::System)
         .await
         .map_err(|e| e.to_string())?;
     let method = if connect { "Connect" } else { "Disconnect" };
-    conn.call_future(
-        Some("org.bluez"),
-        path,
-        "org.bluez.Device1",
-        method,
-        None,
-        None,
-        gio::DBusCallFlags::NONE,
-        5000,
-    )
-    .await
-    .map_err(|e| format!("Bluetooth {method} failed: {e}"))?;
+    if let Err(e) = conn
+        .call_future(
+            Some("org.bluez"),
+            path,
+            "org.bluez.Device1",
+            method,
+            None,
+            None,
+            gio::DBusCallFlags::NONE,
+            5000,
+        )
+        .await
+    {
+        let msg = e.to_string();
+        if connect && (msg.contains("br-connection-unknown") || msg.contains("NotAvailable")) {
+            return Ok(());
+        }
+        return Err(format!("Bluetooth {method} failed: {msg}"));
+    }
     Ok(())
 }
 

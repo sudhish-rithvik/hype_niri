@@ -136,6 +136,7 @@ struct AppState {
     wifi_tile: TileWidgets,
     bt_tile: TileWidgets,
     saver_tile: TileWidgets,
+    power_segs: Vec<(&'static str, gtk::Button)>,
     dnd_tile: TileWidgets,
     theme_tile: TileWidgets,
     night_tile: TileWidgets,
@@ -157,6 +158,10 @@ struct AppState {
     selected_player: RefCell<Option<String>>,
     wifi_list: gtk::Box,
     wifi_switch: gtk::Switch,
+    wifi_pw_box: gtk::Box,
+    wifi_pw_label: gtk::Label,
+    wifi_pw_entry: gtk::PasswordEntry,
+    wifi_pw_ssid: RefCell<Option<String>>,
     bt_list: gtk::Box,
     bt_switch: gtk::Switch,
     night_temp: std::cell::Cell<u32>,
@@ -229,15 +234,21 @@ impl AppState {
 
             match services::read_power_profile().await {
                 Some(profile) => {
-                    let active = profile == "power-saver";
-                    let label = match profile.as_str() {
-                        "power-saver" => "Power Saver",
-                        "performance" => "Performance",
-                        _ => "Balanced",
-                    };
-                    set_tile_state(&this.saver_tile, active, true, label);
+                    for (key, btn) in &this.power_segs {
+                        btn.set_sensitive(true);
+                        if *key == profile {
+                            btn.add_css_class("active");
+                        } else {
+                            btn.remove_css_class("active");
+                        }
+                    }
                 }
-                None => set_tile_state(&this.saver_tile, false, false, "Unavailable"),
+                None => {
+                    for (_, btn) in &this.power_segs {
+                        btn.set_sensitive(false);
+                        btn.remove_css_class("active");
+                    }
+                }
             }
 
             let players = services::list_media_players().await;
@@ -259,17 +270,15 @@ impl AppState {
         };
         set_tile_state(&self.theme_tile, mode != "light", true, mode_label);
 
-        // Night Light
-        let nl_avail = services::night_light_tool().is_some();
-        let nl_active = nl_avail && services::read_night_light_active();
-        let nl_sub = if !nl_avail {
-            "Unavailable".into()
-        } else if nl_active {
-            format!("{}K", self.night_temp.get())
-        } else {
-            "Off".into()
-        };
-        set_tile_state(&self.night_tile, nl_active, nl_avail, &nl_sub);
+        // Hotspot
+        let hs_active = std::process::Command::new("nmcli")
+            .args(["-t", "-f", "NAME", "connection", "show", "--active"])
+            .output()
+            .ok()
+            .map(|o| String::from_utf8_lossy(&o.stdout).lines().any(|l| l == "Hotspot"))
+            .unwrap_or(false);
+        let hs_sub = if hs_active { "On" } else { "Off" };
+        set_tile_state(&self.night_tile, hs_active, true, hs_sub);
 
         // Sliders
         self.sync_sliders();
@@ -306,6 +315,18 @@ impl AppState {
         while let Some(c) = self.wifi_list.first_child() {
             self.wifi_list.remove(&c);
         }
+        if !wifi.enabled {
+            let lbl = gtk::Label::new(Some("Wi-Fi is turned off"));
+            lbl.add_css_class("qs-section-label");
+            self.wifi_list.append(&lbl);
+            return;
+        }
+        if wifi.networks.is_empty() {
+            let lbl = gtk::Label::new(Some("Scanning for nearby Wi-Fi networks..."));
+            lbl.add_css_class("qs-section-label");
+            self.wifi_list.append(&lbl);
+            return;
+        }
         for net in &wifi.networks {
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             row.add_css_class("qs-list-row");
@@ -327,15 +348,34 @@ impl AppState {
             let weak = Rc::downgrade(self);
             let ssid = net.ssid.clone();
             let in_use = net.in_use;
+            let secured = net.secured;
             btn.connect_clicked(move |_| {
                 let Some(this) = weak.upgrade() else { return };
-                let res = if in_use {
-                    services::disconnect_wifi()
-                } else {
-                    services::connect_wifi(&ssid)
-                };
-                if let Err(err) = res {
-                    this.show_error(&err);
+                if in_use {
+                    if let Err(err) = services::disconnect_wifi() {
+                        this.show_error(&err);
+                    }
+                    this.refresh_all();
+                    return;
+                }
+                if secured && !services::has_saved_wifi_profile(&ssid) {
+                    *this.wifi_pw_ssid.borrow_mut() = Some(ssid.clone());
+                    this.wifi_pw_label.set_text(&format!("Password for {ssid}"));
+                    this.wifi_pw_entry.set_text("");
+                    this.wifi_pw_box.set_visible(true);
+                    this.wifi_pw_entry.grab_focus();
+                    return;
+                }
+                if let Err(err) = services::connect_wifi(&ssid, None) {
+                    if secured {
+                        *this.wifi_pw_ssid.borrow_mut() = Some(ssid.clone());
+                        this.wifi_pw_label.set_text(&format!("Password for {ssid}"));
+                        this.wifi_pw_entry.set_text("");
+                        this.wifi_pw_box.set_visible(true);
+                        this.wifi_pw_entry.grab_focus();
+                    } else {
+                        this.show_error(&err);
+                    }
                 }
                 this.refresh_all();
             });
@@ -350,7 +390,26 @@ impl AppState {
         while let Some(c) = self.bt_list.first_child() {
             self.bt_list.remove(&c);
         }
-        for dev in &bt.devices {
+        if !bt.powered {
+            let lbl = gtk::Label::new(Some("Bluetooth is turned off"));
+            lbl.add_css_class("qs-section-label");
+            self.bt_list.append(&lbl);
+            return;
+        }
+        let paired: Vec<_> = bt.devices.iter().filter(|d| d.paired || d.connected).collect();
+        let available: Vec<_> = bt.devices.iter().filter(|d| !d.paired && !d.connected).collect();
+
+        let p_hdr = gtk::Label::new(Some("Paired devices"));
+        p_hdr.add_css_class("qs-section-label");
+        p_hdr.set_xalign(0.0);
+        self.bt_list.append(&p_hdr);
+        if paired.is_empty() {
+            let empty = gtk::Label::new(Some("No paired devices"));
+            empty.add_css_class("qs-tile-sub");
+            empty.set_xalign(0.0);
+            self.bt_list.append(&empty);
+        }
+        for dev in paired {
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             row.add_css_class("qs-list-row");
             if dev.connected {
@@ -380,6 +439,60 @@ impl AppState {
             row.append(&btn);
             self.bt_list.append(&row);
         }
+
+        let a_hdr = gtk::Label::new(Some("Available new devices"));
+        a_hdr.add_css_class("qs-section-label");
+        a_hdr.set_xalign(0.0);
+        self.bt_list.append(&a_hdr);
+        if available.is_empty() {
+            let empty = gtk::Label::new(Some("Scanning for nearby devices..."));
+            empty.add_css_class("qs-tile-sub");
+            empty.set_xalign(0.0);
+            self.bt_list.append(&empty);
+        }
+        for dev in available {
+            let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            row.add_css_class("qs-list-row");
+            let name = gtk::Label::new(Some(&dev.name));
+            name.set_hexpand(true);
+            name.set_xalign(0.0);
+            name.set_ellipsize(gtk::pango::EllipsizeMode::End);
+
+            let btn = gtk::Button::with_label("Pair");
+            btn.add_css_class("pixel-btn-secondary");
+            let weak = Rc::downgrade(self);
+            let path = dev.path.clone();
+            btn.connect_clicked(move |_| {
+                let Some(this) = weak.upgrade() else { return };
+                let path = path.clone();
+                glib::MainContext::default().spawn_local(async move {
+                    if let Err(err) = services::pair_and_connect_bt_device(&path).await {
+                        this.show_error(&err);
+                    }
+                    this.refresh_all();
+                });
+            });
+            row.append(&name);
+            row.append(&btn);
+            self.bt_list.append(&row);
+        }
+    }
+
+    fn trigger_wifi_rescan(self: &Rc<Self>) {
+        let (tx, rx) = std::sync::mpsc::channel::<services::WifiState>();
+        std::thread::spawn(move || {
+            let _ = tx.send(services::read_wifi_state_rescan(true));
+        });
+        let weak = Rc::downgrade(self);
+        glib::timeout_add_local(Duration::from_millis(200), move || {
+            if let Ok(wifi) = rx.try_recv() {
+                if let Some(this) = weak.upgrade() {
+                    this.populate_wifi_list(&wifi);
+                }
+                return glib::ControlFlow::Break;
+            }
+            glib::ControlFlow::Continue
+        });
     }
 
     fn update_media(&self, players: &[services::MediaPlayerInfo]) {
@@ -429,22 +542,14 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     window.set_namespace(Some("pixel-quick-settings"));
     window.set_layer(Layer::Overlay);
     window.set_anchor(Edge::Top, true);
-    window.set_anchor(Edge::Bottom, true);
-    window.set_anchor(Edge::Left, true);
     window.set_anchor(Edge::Right, true);
+    window.set_margin(Edge::Top, 8);
+    window.set_margin(Edge::Right, 10);
     window.set_keyboard_mode(KeyboardMode::OnDemand);
-
-    let backdrop = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    backdrop.set_hexpand(true);
-    backdrop.set_vexpand(true);
 
     let card = gtk::Box::new(gtk::Orientation::Vertical, 12);
     card.set_widget_name("pixel-qs-card");
-    card.set_size_request(392, -1);
-    card.set_halign(gtk::Align::End);
-    card.set_valign(gtk::Align::Start);
-    card.set_margin_top(54);
-    card.set_margin_end(10);
+    card.set_size_request(388, -1);
 
     // Header
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -545,10 +650,17 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
 
     let wifi_tile = make_tile("network-wireless-symbolic", "Internet", true);
     let bt_tile = make_tile("bluetooth-active-symbolic", "Bluetooth", true);
-    let saver_tile = make_tile("battery-good-symbolic", "Battery Saver", false);
+    let saver_tile = make_tile("document-send-symbolic", "Bluetooth Share", false);
+    let bt_share_avail = glib::find_program_in_path("blueman-sendto").is_some();
+    set_tile_state(
+        &saver_tile,
+        false,
+        bt_share_avail,
+        if bt_share_avail { "Send files" } else { "Unavailable" },
+    );
     let dnd_tile = make_tile("notifications-disabled-symbolic", "Do Not Disturb", false);
     let theme_tile = make_tile("weather-clear-night-symbolic", "Dark Mode", false);
-    let night_tile = make_tile("night-light-symbolic", "Night Light", false);
+    let night_tile = make_tile("network-wireless-hotspot-symbolic", "Hotspot", false);
 
     grid.attach(&wifi_tile.container, 0, 0, 1, 1);
     grid.attach(&bt_tile.container, 1, 0, 1, 1);
@@ -557,6 +669,23 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     grid.attach(&theme_tile.container, 0, 2, 1, 1);
     grid.attach(&night_tile.container, 1, 2, 1, 1);
     main_page.append(&grid);
+
+    // 3-Option Power Mode Selector (Balanced / Performance / Battery Saver)
+    let power_bar = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+    power_bar.add_css_class("qs-power-bar");
+    power_bar.set_homogeneous(true);
+    let mut power_segs: Vec<(&'static str, gtk::Button)> = Vec::new();
+    for (profile_key, label) in [
+        ("balanced", "Balanced"),
+        ("performance", "Performance"),
+        ("power-saver", "Battery Saver"),
+    ] {
+        let btn = gtk::Button::with_label(label);
+        btn.add_css_class("qs-power-seg");
+        power_bar.append(&btn);
+        power_segs.push((profile_key, btn));
+    }
+    main_page.append(&power_bar);
 
     // Embedded Media Card
     let media_box = gtk::Box::new(gtk::Orientation::Vertical, 8);
@@ -640,15 +769,43 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     wifi_hdr_lbl.add_css_class("title-large");
     wifi_hdr_lbl.set_hexpand(true);
     wifi_hdr_lbl.set_xalign(0.0);
+    let wifi_scan_btn = gtk::Button::from_icon_name("view-refresh-symbolic");
+    wifi_scan_btn.add_css_class("qs-circle-btn");
+    wifi_scan_btn.set_tooltip_text(Some("Scan nearby Wi-Fi networks"));
     let wifi_switch = gtk::Switch::new();
     wifi_switch.set_valign(gtk::Align::Center);
     wifi_hdr.append(&wifi_back);
     wifi_hdr.append(&wifi_hdr_lbl);
+    wifi_hdr.append(&wifi_scan_btn);
     wifi_hdr.append(&wifi_switch);
-    let wifi_scroll = gtk::ScrolledWindow::builder().min_content_height(220).build();
+
+    let wifi_pw_box = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    wifi_pw_box.add_css_class("qs-list-row");
+    wifi_pw_box.set_visible(false);
+    let wifi_pw_label = gtk::Label::new(Some("Wi-Fi Password"));
+    wifi_pw_label.set_xalign(0.0);
+    let wifi_pw_row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let wifi_pw_entry = gtk::PasswordEntry::new();
+    wifi_pw_entry.set_show_peek_icon(true);
+    wifi_pw_entry.set_hexpand(true);
+    let wifi_pw_join = gtk::Button::with_label("Join");
+    wifi_pw_join.add_css_class("pixel-btn-primary");
+    let wifi_pw_cancel = gtk::Button::from_icon_name("window-close-symbolic");
+    wifi_pw_cancel.add_css_class("qs-circle-btn");
+    wifi_pw_row.append(&wifi_pw_entry);
+    wifi_pw_row.append(&wifi_pw_join);
+    wifi_pw_row.append(&wifi_pw_cancel);
+    wifi_pw_box.append(&wifi_pw_label);
+    wifi_pw_box.append(&wifi_pw_row);
+
+    let wifi_scroll = gtk::ScrolledWindow::builder()
+        .min_content_height(400)
+        .vexpand(true)
+        .build();
     let wifi_list = gtk::Box::new(gtk::Orientation::Vertical, 4);
     wifi_scroll.set_child(Some(&wifi_list));
     wifi_page.append(&wifi_hdr);
+    wifi_page.append(&wifi_pw_box);
     wifi_page.append(&wifi_scroll);
 
     // Subpage: Bluetooth
@@ -660,12 +817,19 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     bt_hdr_lbl.add_css_class("title-large");
     bt_hdr_lbl.set_hexpand(true);
     bt_hdr_lbl.set_xalign(0.0);
+    let bt_scan_btn = gtk::Button::from_icon_name("view-refresh-symbolic");
+    bt_scan_btn.add_css_class("qs-circle-btn");
+    bt_scan_btn.set_tooltip_text(Some("Scan for new Bluetooth devices"));
     let bt_switch = gtk::Switch::new();
     bt_switch.set_valign(gtk::Align::Center);
     bt_hdr.append(&bt_back);
     bt_hdr.append(&bt_hdr_lbl);
+    bt_hdr.append(&bt_scan_btn);
     bt_hdr.append(&bt_switch);
-    let bt_scroll = gtk::ScrolledWindow::builder().min_content_height(220).build();
+    let bt_scroll = gtk::ScrolledWindow::builder()
+        .min_content_height(400)
+        .vexpand(true)
+        .build();
     let bt_list = gtk::Box::new(gtk::Orientation::Vertical, 4);
     bt_scroll.set_child(Some(&bt_list));
     bt_page.append(&bt_hdr);
@@ -675,9 +839,7 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     stack.add_named(&wifi_page, Some("internet"));
     stack.add_named(&bt_page, Some("bluetooth"));
     card.append(&stack);
-
-    backdrop.append(&card);
-    window.set_child(Some(&backdrop));
+    window.set_child(Some(&card));
 
     let state = Rc::new(AppState {
         window: window.clone(),
@@ -690,6 +852,7 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
         wifi_tile,
         bt_tile,
         saver_tile,
+        power_segs,
         dnd_tile,
         theme_tile,
         night_tile,
@@ -711,33 +874,22 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
         selected_player: RefCell::new(None),
         wifi_list,
         wifi_switch,
+        wifi_pw_box,
+        wifi_pw_label,
+        wifi_pw_entry,
+        wifi_pw_ssid: RefCell::new(None),
         bt_list,
         bt_switch,
         night_temp: std::cell::Cell::new(4000),
     });
 
-    // Close handlers (Escape, outside click, close button)
+    // Close handlers (Escape, close button, top-bar --toggle)
     let weak = Rc::downgrade(&state);
     close_btn.connect_clicked(move |_| {
         if let Some(s) = weak.upgrade() {
             s.window.set_visible(false);
         }
     });
-    let outside = gtk::GestureClick::new();
-    let card_ref = card.clone();
-    let backdrop_ref = backdrop.clone();
-    let weak = Rc::downgrade(&state);
-    outside.connect_pressed(move |_, _, x, y| {
-        if let Some(bounds) = card_ref.compute_bounds(&backdrop_ref)
-            && bounds.contains_point(&gtk::graphene::Point::new(x as f32, y as f32))
-        {
-            return;
-        }
-        if let Some(s) = weak.upgrade() {
-            s.window.set_visible(false);
-        }
-    });
-    backdrop.add_controller(outside);
 
     let keys = gtk::EventControllerKey::new();
     let weak = Rc::downgrade(&state);
@@ -758,18 +910,84 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     window.add_controller(keys);
 
     // Navigation
-    let s_ref = stack.clone();
+    let weak = Rc::downgrade(&state);
     if let Some(chev) = &state.wifi_tile.chevron {
-        chev.connect_clicked(move |_| s_ref.set_visible_child_name("internet"));
+        chev.connect_clicked(move |_| {
+            if let Some(s) = weak.upgrade() {
+                s.stack.set_visible_child_name("internet");
+                s.trigger_wifi_rescan();
+            }
+        });
     }
-    let s_ref = stack.clone();
-    wifi_back.connect_clicked(move |_| s_ref.set_visible_child_name("main"));
-    let s_ref = stack.clone();
+    let weak = Rc::downgrade(&state);
+    wifi_scan_btn.connect_clicked(move |_| {
+        if let Some(s) = weak.upgrade() {
+            s.trigger_wifi_rescan();
+        }
+    });
+    let weak = Rc::downgrade(&state);
+    wifi_back.connect_clicked(move |_| {
+        if let Some(s) = weak.upgrade() {
+            s.wifi_pw_box.set_visible(false);
+            s.stack.set_visible_child_name("main");
+        }
+    });
+
+    // Wi-Fi password submit & cancel
+    let weak = Rc::downgrade(&state);
+    let submit_wifi_pw = Rc::new(move || {
+        let Some(s) = weak.upgrade() else { return };
+        let Some(ssid) = s.wifi_pw_ssid.borrow().clone() else { return };
+        let pw = s.wifi_pw_entry.text().to_string();
+        s.wifi_pw_box.set_visible(false);
+        if let Err(err) = services::connect_wifi(&ssid, Some(&pw)) {
+            s.show_error(&err);
+        }
+        s.refresh_all();
+    });
+    let submit_c = submit_wifi_pw.clone();
+    state.wifi_pw_entry.connect_activate(move |_| submit_c());
+    let submit_c = submit_wifi_pw.clone();
+    wifi_pw_join.connect_clicked(move |_| submit_c());
+    let weak = Rc::downgrade(&state);
+    wifi_pw_cancel.connect_clicked(move |_| {
+        if let Some(s) = weak.upgrade() {
+            s.wifi_pw_box.set_visible(false);
+        }
+    });
+
+    let weak = Rc::downgrade(&state);
     if let Some(chev) = &state.bt_tile.chevron {
-        chev.connect_clicked(move |_| s_ref.set_visible_child_name("bluetooth"));
+        chev.connect_clicked(move |_| {
+            if let Some(s) = weak.upgrade() {
+                s.stack.set_visible_child_name("bluetooth");
+                glib::MainContext::default().spawn_local(async move {
+                    let _ = services::set_bt_discovery(true).await;
+                    let bt = services::read_bt_state().await;
+                    s.populate_bt_list(&bt);
+                });
+            }
+        });
     }
-    let s_ref = stack.clone();
-    bt_back.connect_clicked(move |_| s_ref.set_visible_child_name("main"));
+    let weak = Rc::downgrade(&state);
+    bt_scan_btn.connect_clicked(move |_| {
+        if let Some(s) = weak.upgrade() {
+            glib::MainContext::default().spawn_local(async move {
+                let _ = services::set_bt_discovery(true).await;
+                let bt = services::read_bt_state().await;
+                s.populate_bt_list(&bt);
+            });
+        }
+    });
+    let weak = Rc::downgrade(&state);
+    bt_back.connect_clicked(move |_| {
+        if let Some(s) = weak.upgrade() {
+            s.stack.set_visible_child_name("main");
+            glib::MainContext::default().spawn_local(async {
+                let _ = services::set_bt_discovery(false).await;
+            });
+        }
+    });
 
     // Tile actions
     let weak = Rc::downgrade(&state);
@@ -808,17 +1026,26 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     let weak = Rc::downgrade(&state);
     state.saver_tile.main_btn.connect_clicked(move |_| {
         let Some(s) = weak.upgrade() else { return };
-        glib::MainContext::default().spawn_local(async move {
-            let next = match services::read_power_profile().await.as_deref() {
-                Some("power-saver") => "balanced",
-                _ => "power-saver",
-            };
-            if let Err(err) = services::set_power_profile(next).await {
-                s.show_error(&err);
-            }
-            s.refresh_all();
-        });
+        if let Err(err) = std::process::Command::new("blueman-sendto").spawn() {
+            s.show_error(&format!("Bluetooth Share failed: {err}"));
+        } else {
+            s.window.set_visible(false);
+        }
     });
+
+    for (profile_key, btn) in &state.power_segs {
+        let weak = Rc::downgrade(&state);
+        let key = *profile_key;
+        btn.connect_clicked(move |_| {
+            let Some(s) = weak.upgrade() else { return };
+            glib::MainContext::default().spawn_local(async move {
+                if let Err(err) = services::set_power_profile(key).await {
+                    s.show_error(&err);
+                }
+                s.refresh_all();
+            });
+        });
+    }
 
     let weak = Rc::downgrade(&state);
     state.dnd_tile.main_btn.connect_clicked(move |_| {
@@ -852,9 +1079,28 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
     let weak = Rc::downgrade(&state);
     state.night_tile.main_btn.connect_clicked(move |_| {
         let Some(s) = weak.upgrade() else { return };
-        let active = services::read_night_light_active();
-        if let Err(err) = services::set_night_light(!active, s.night_temp.get()) {
-            s.show_error(&err);
+        let active = std::process::Command::new("nmcli")
+            .args(["-t", "-f", "NAME", "connection", "show", "--active"])
+            .output()
+            .ok()
+            .map(|o| String::from_utf8_lossy(&o.stdout).lines().any(|l| l == "Hotspot"))
+            .unwrap_or(false);
+        let res = if active {
+            std::process::Command::new("nmcli")
+                .args(["connection", "down", "Hotspot"])
+                .output()
+        } else {
+            std::process::Command::new("nmcli")
+                .args(["device", "wifi", "hotspot", "ssid", "PixelHotspot"])
+                .output()
+        };
+        if let Ok(out) = res {
+            if !out.status.success() {
+                let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+                if !err.is_empty() {
+                    s.show_error(&err);
+                }
+            }
         }
         s.refresh_all();
     });
@@ -952,12 +1198,24 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<A
 
     // Clock + slider sync while visible (zero polling when hidden)
     let weak = Rc::downgrade(&state);
+    let bt_tick = std::cell::Cell::new(0_u8);
     glib::timeout_add_local(Duration::from_millis(500), move || {
         if let Some(s) = weak.upgrade()
             && s.window.is_visible()
         {
             s.refresh_clock();
             s.sync_sliders();
+            if s.stack.visible_child_name().as_deref() == Some("bluetooth") {
+                let c = bt_tick.get().wrapping_add(1);
+                bt_tick.set(c);
+                if c.is_multiple_of(4) {
+                    let s2 = s.clone();
+                    glib::MainContext::default().spawn_local(async move {
+                        let bt = services::read_bt_state().await;
+                        s2.populate_bt_list(&bt);
+                    });
+                }
+            }
         }
         glib::ControlFlow::Continue
     });

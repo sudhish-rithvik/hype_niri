@@ -15,26 +15,46 @@ thread_local! {
 
 const STYLE: &str = r#"
     #hype-native-dialog {
-        background: @md_surface_glass;
+        background: @md_mac_glass;
         color: @md_on_surface;
-        border: 1px solid @md_outline_variant;
-        border-radius: 24px;
+        border: 1px solid @md_mac_border;
+        border-radius: 20px;
         font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", sans-serif;
         font-size: 10.5pt;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+        box-shadow: none;
     }
     #hype-native-dialog entry {
-        margin: 8px;
-        padding: 6px 14px;
-        border-radius: 999px;
+        margin: 4px;
+        padding: 4px 10px;
+        border-radius: 12px;
     }
     #hype-native-dialog .picker-search-row {
-        margin: 14px 16px 8px;
-        padding: 4px 14px;
-        background-color: @md_surface_container_high;
-        border-radius: 999px;
-        border: 1px solid @md_outline_variant;
+        margin: 12px 16px 8px;
+        padding: 6px 14px;
+        background-color: @md_mac_pill;
+        border-radius: 14px;
+        border: 1px solid @md_mac_border;
+        box-shadow: inset 0 1px 0 @md_mac_highlight;
     }
+    #hype-native-dialog .spotlight-bar {
+        margin: 0;
+        padding: 12px 18px;
+        background: transparent;
+        border-bottom: 1px solid @md_mac_border;
+    }
+    #hype-native-dialog .spotlight-entry {
+        margin: 0;
+        min-height: 36px;
+        padding: 0;
+        font-size: 14pt;
+        font-weight: 500;
+        background: transparent;
+        color: @md_on_surface;
+        border: none;
+        box-shadow: none;
+        outline: none;
+    }
+    #hype-native-dialog .spotlight-entry placeholder { color: @md_on_surface_variant; opacity: 0.85; }
     #hype-native-dialog .picker-search {
         margin: 0;
         min-height: 30px;
@@ -46,31 +66,36 @@ const STYLE: &str = r#"
         outline: none;
     }
     #hype-native-dialog .picker-search placeholder { color: @md_on_surface_variant; opacity: 1; }
-    #hype-native-dialog scrolledwindow { margin: 0 14px 14px; }
+    #hype-native-dialog scrolledwindow { margin: 4px 12px 12px; }
     #hype-native-dialog listview { background: transparent; color: @md_on_surface; }
     #hype-native-dialog row {
-        min-height: 36px;
-        padding: 4px 12px;
-        border-radius: 16px;
-        transition: background-color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0), color 160ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+        min-height: 40px;
+        padding: 6px 12px;
+        border-radius: 12px;
+        transition: background-color 140ms cubic-bezier(0.2, 0.0, 0.0, 1.0), color 140ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
     }
-    #hype-native-dialog row:hover { background: @md_hover_tint; color: @md_on_surface; }
-    #hype-native-dialog row:selected { background: @md_primary_container; color: @md_on_primary_container; }
-    #hype-native-dialog button { margin: 6px; border-radius: 999px; }
+    #hype-native-dialog row:hover { background: @md_mac_pill; color: @md_on_surface; }
+    #hype-native-dialog row:selected { background: @md_primary; color: @md_on_primary; }
+    #hype-native-dialog button { margin: 4px; border-radius: 999px; }
     #hype-native-dialog .launcher-chip {
         background-image: none;
-        background-color: @md_surface_container_high;
+        background-color: @md_mac_pill;
         color: @md_on_surface_variant;
-        border: none;
+        border: 1px solid @md_mac_border;
         border-radius: 999px;
         padding: 4px 12px;
         margin: 2px;
         font-size: 9pt;
         font-weight: 600;
+        transition: background-color 140ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+    }
+    #hype-native-dialog .launcher-chip:hover {
+        background-color: @md_mac_pill_hover;
     }
     #hype-native-dialog .launcher-chip.active {
         background-color: @md_primary;
         color: @md_on_primary;
+        border-color: transparent;
     }
     #hype-native-dialog .launcher-empty {
         color: @md_on_surface_variant;

@@ -8,6 +8,10 @@ rust-version = "1.92"
 name = "pixel-notifications"
 path = "src/main.rs"
 
+[[bin]]
+name = "pixel-dynamic-island"
+path = "src/island.rs"
+
 [dependencies]
 gtk = { package = "gtk4", version = "0.11", features = ["v4_24"] }
 gtk4-layer-shell = "0.8"

@@ -12,10 +12,10 @@
 }
 
 window#waybar {
-  background-color: @md_surface_glass;
-  border: 1px solid @md_outline_variant;
-  border-radius: 22px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  background-color: @md_mac_glass;
+  border: 1px solid @md_mac_border;
+  border-radius: 16px;
+  box-shadow: none;
 }
 
 window#waybar.hidden {
@@ -24,11 +24,11 @@ window#waybar.hidden {
 }
 
 .modules-left {
-  padding-left: 8px;
+  padding-left: 6px;
 }
 
 .modules-right {
-  padding-right: 8px;
+  padding-right: 6px;
 }
 
 #custom-launcher,
@@ -40,16 +40,16 @@ window#waybar.hidden {
 #status-pill,
 #custom-quick-settings,
 #custom-power {
-  background-color: @md_surface_container_high;
+  background-color: @md_mac_pill;
   color: @md_on_surface;
+  border: 1px solid @md_mac_border;
   border-radius: 999px;
   padding: 0 12px;
   margin: 5px 2px;
+  box-shadow: none;
   transition:
     background-color 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
-    color 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
-    padding 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
-    box-shadow 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
+    color 220ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 #custom-launcher,
@@ -57,9 +57,9 @@ window#waybar.hidden {
 #custom-notifications,
 #custom-quick-settings,
 #custom-power {
-  min-width: 32px;
+  min-width: 30px;
   padding: 0 8px;
-  font-size: 15px;
+  font-size: 14.5px;
 }
 
 #custom-launcher {
@@ -73,17 +73,19 @@ window#waybar.hidden {
 }
 
 #workspaces {
-  background-color: @md_surface_container_high;
+  background-color: @md_mac_pill;
+  border: 1px solid @md_mac_border;
   border-radius: 999px;
   margin: 5px 2px;
   padding: 2px 4px;
+  box-shadow: none;
 }
 
 #workspaces button {
   background: transparent;
   border-radius: 999px;
-  min-width: 26px;
-  min-height: 26px;
+  min-width: 24px;
+  min-height: 24px;
   margin: 0 2px;
   padding: 0 6px;
   transition:
@@ -99,7 +101,7 @@ window#waybar.hidden {
 
 #workspaces button.active {
   background-color: @md_primary;
-  min-width: 38px;
+  min-width: 34px;
 }
 
 #workspaces button.active label {
@@ -111,7 +113,8 @@ window#waybar.hidden {
   background-color: @md_hover_tint;
 }
 
-#status-pill {
+#status-pill,
+#system-pill {
   padding: 0 12px;
 }
 
@@ -158,6 +161,8 @@ window#waybar.hidden {
 #status-pill:hover,
 #custom-quick-settings:hover,
 #custom-power:hover {
-  background-color: @md_surface_container_highest;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  background-color: @md_mac_pill_hover;
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 @md_mac_highlight;
 }

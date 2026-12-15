@@ -1,14 +1,18 @@
-window#pixel-notif-window {
+window#pixel-notif-window,
+window#pixel-notif-window.background {
   background: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
 }
 
 #pixel-notif-shade {
-  background-color: @md_surface_glass;
+  background-color: @md_mac_glass;
   color: @md_on_surface;
-  border: 1px solid @md_outline_variant;
-  border-radius: 28px;
+  border: 1px solid @md_mac_border;
+  border-radius: 24px;
   padding: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  box-shadow: none;
   font-family: "Plus Jakarta Sans", "Inter", "Adwaita Sans", "Roboto", sans-serif;
 }
 
@@ -19,14 +23,15 @@ window#pixel-notif-window {
 }
 
 .notif-media-card {
-  background-color: @md_surface_container;
-  border: 1px solid @md_outline_variant;
-  border-radius: 22px;
+  background-color: @md_mac_pill;
+  border: 1px solid @md_mac_border;
+  border-radius: 18px;
   padding: 12px 14px;
+  box-shadow: none;
 }
 
 .notif-media-art {
-  border-radius: 14px;
+  border-radius: 12px;
   background-color: @md_surface_container_highest;
 }
 
@@ -70,19 +75,20 @@ progressbar.notif-progress progress {
 }
 
 .notif-card {
-  background-color: @md_surface_container_high;
+  background-color: @md_mac_pill;
   color: @md_on_surface;
-  border: 1px solid @md_outline_variant;
-  border-radius: 20px;
+  border: 1px solid @md_mac_border;
+  border-radius: 18px;
   padding: 10px 12px;
   margin-bottom: 6px;
+  box-shadow: none;
   transition:
     background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
     border-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 .notif-card:hover {
-  background-color: @md_surface_container_highest;
+  background-color: @md_mac_pill_hover;
 }
 
 .notif-card.critical {
@@ -113,20 +119,21 @@ progressbar.notif-progress progress {
 
 button.notif-pill-btn {
   background-image: none;
-  background-color: @md_surface_container_high;
+  background-color: @md_mac_pill;
   color: @md_on_surface;
-  border: none;
+  border: 1px solid @md_mac_border;
   border-radius: 999px;
   padding: 6px 14px;
   font-size: 9.5pt;
   font-weight: 600;
+  box-shadow: none;
   transition:
     background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
     transform 140ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 button.notif-pill-btn:hover {
-  background-color: @md_surface_container_highest;
+  background-color: @md_mac_pill_hover;
 }
 
 button.notif-pill-btn:active {
@@ -136,24 +143,26 @@ button.notif-pill-btn:active {
 button.notif-pill-btn.active {
   background-color: @md_primary;
   color: @md_on_primary;
+  border-color: transparent;
 }
 
 button.notif-icon-btn {
   background-image: none;
-  background-color: @md_surface_container_high;
+  background-color: @md_mac_pill;
   color: @md_on_surface;
-  border: none;
+  border: 1px solid @md_mac_border;
   border-radius: 999px;
   min-width: 32px;
   min-height: 32px;
   padding: 0;
+  box-shadow: none;
   transition:
     background-color 180ms cubic-bezier(0.2, 0.0, 0.0, 1.0),
     transform 140ms cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 button.notif-icon-btn:hover {
-  background-color: @md_surface_container_highest;
+  background-color: @md_mac_pill_hover;
 }
 
 button.notif-icon-btn:active {
@@ -163,4 +172,5 @@ button.notif-icon-btn:active {
 button.notif-icon-btn.primary {
   background-color: @md_primary;
   color: @md_on_primary;
+  border-color: transparent;
 }

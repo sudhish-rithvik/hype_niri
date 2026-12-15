@@ -33,5 +33,10 @@
 @define-color md_shadow #000000;
 @define-color md_scrim #000000;
 @define-color md_surface_glass rgba(29, 32, 36, 0.90);
+@define-color md_mac_glass rgba(29, 32, 36, 0.46);
+@define-color md_mac_pill rgba(40, 42, 47, 0.36);
+@define-color md_mac_pill_hover rgba(51, 53, 58, 0.54);
+@define-color md_mac_border rgba(255, 255, 255, 0.11);
+@define-color md_mac_highlight rgba(255, 255, 255, 0.07);
 @define-color md_hover_tint rgba(226, 226, 230, 0.08);
 @define-color md_active_tint rgba(226, 226, 230, 0.14);

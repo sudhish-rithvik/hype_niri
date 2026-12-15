@@ -318,22 +318,14 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<S
     window.set_namespace(Some("pixel-notifications"));
     window.set_layer(Layer::Overlay);
     window.set_anchor(Edge::Top, true);
-    window.set_anchor(Edge::Bottom, true);
-    window.set_anchor(Edge::Left, true);
     window.set_anchor(Edge::Right, true);
+    window.set_margin(Edge::Top, 8);
+    window.set_margin(Edge::Right, 10);
     window.set_keyboard_mode(KeyboardMode::OnDemand);
-
-    let backdrop = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    backdrop.set_hexpand(true);
-    backdrop.set_vexpand(true);
 
     let shade = gtk::Box::new(gtk::Orientation::Vertical, 12);
     shade.set_widget_name("pixel-notif-shade");
-    shade.set_size_request(400, -1);
-    shade.set_halign(gtk::Align::End);
-    shade.set_valign(gtk::Align::Start);
-    shade.set_margin_top(54);
-    shade.set_margin_end(10);
+    shade.set_size_request(396, -1);
 
     // Header
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 6);
@@ -445,8 +437,7 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<S
     revealer.set_child(Some(&shade));
     revealer.set_reveal_child(true);
 
-    backdrop.append(&revealer);
-    window.set_child(Some(&backdrop));
+    window.set_child(Some(&revealer));
 
     let state = Rc::new(ShadeState {
         window: window.clone(),
@@ -469,28 +460,13 @@ fn build_ui(app: &gtk::Application, runtime_provider: &gtk::CssProvider) -> Rc<S
         selected_player: RefCell::new(None),
     });
 
-    // Close on Esc / outside / button
+    // Close on Esc / button / top-bar --toggle
     let weak = Rc::downgrade(&state);
     close_btn.connect_clicked(move |_| {
         if let Some(s) = weak.upgrade() {
             s.window.set_visible(false);
         }
     });
-    let outside = gtk::GestureClick::new();
-    let shade_ref = shade.clone();
-    let backdrop_ref = backdrop.clone();
-    let weak = Rc::downgrade(&state);
-    outside.connect_pressed(move |_, _, x, y| {
-        if let Some(bounds) = shade_ref.compute_bounds(&backdrop_ref)
-            && bounds.contains_point(&gtk::graphene::Point::new(x as f32, y as f32))
-        {
-            return;
-        }
-        if let Some(s) = weak.upgrade() {
-            s.window.set_visible(false);
-        }
-    });
-    backdrop.add_controller(outside);
 
     let keys = gtk::EventControllerKey::new();
     let weak = Rc::downgrade(&state);

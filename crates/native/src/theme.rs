@@ -559,9 +559,29 @@ pub fn build_state_with_schedule(
 
 pub fn render_tokens_css(state: &ThemeState) -> String {
     let p = state.active_palette();
+    let is_dark = matches!(state.resolved_mode, ResolvedMode::Dark);
     let surface_glass = Color::from_hex(&p.surface_container)
         .unwrap_or(DEFAULT_NEUTRAL)
         .to_rgba_css(0.90);
+    let mac_glass = Color::from_hex(&p.surface_container)
+        .unwrap_or(DEFAULT_NEUTRAL)
+        .to_rgba_css(if is_dark { 0.46 } else { 0.62 });
+    let mac_pill = Color::from_hex(&p.surface_container_high)
+        .unwrap_or(DEFAULT_NEUTRAL)
+        .to_rgba_css(if is_dark { 0.36 } else { 0.50 });
+    let mac_pill_hover = Color::from_hex(&p.surface_container_highest)
+        .unwrap_or(DEFAULT_NEUTRAL)
+        .to_rgba_css(if is_dark { 0.54 } else { 0.68 });
+    let mac_border = if is_dark {
+        "rgba(255, 255, 255, 0.11)"
+    } else {
+        "rgba(0, 0, 0, 0.08)"
+    };
+    let mac_highlight = if is_dark {
+        "rgba(255, 255, 255, 0.07)"
+    } else {
+        "rgba(255, 255, 255, 0.45)"
+    };
     let hover_tint = Color::from_hex(&p.on_surface)
         .unwrap_or(DEFAULT_NEUTRAL)
         .to_rgba_css(0.08);
@@ -603,6 +623,11 @@ pub fn render_tokens_css(state: &ThemeState) -> String {
 @define-color md_shadow {};\n\
 @define-color md_scrim {};\n\
 @define-color md_surface_glass {};\n\
+@define-color md_mac_glass {};\n\
+@define-color md_mac_pill {};\n\
+@define-color md_mac_pill_hover {};\n\
+@define-color md_mac_border {};\n\
+@define-color md_mac_highlight {};\n\
 @define-color md_hover_tint {};\n\
 @define-color md_active_tint {};\n",
         state.resolved_mode,
@@ -640,6 +665,11 @@ pub fn render_tokens_css(state: &ThemeState) -> String {
         p.shadow,
         p.scrim,
         surface_glass,
+        mac_glass,
+        mac_pill,
+        mac_pill_hover,
+        mac_border,
+        mac_highlight,
         hover_tint,
         active_tint,
     )
